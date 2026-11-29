@@ -68,7 +68,7 @@ namespace MCCheatChecker
 			"anubisclient", "yunoclient", "chaosclient", "cirrusclient", "voidclient", "radiumclient", "mochat", "deltacclient", "ccbclient", "farca",
 			"seleneclient", "nyxclient", "silentclient", "valhallacheat", "asgardclient", "ragnarokclient", "fenrirclient", "skadiclient", "jormungandrclient", "medusaclient",
 			"cerberusclient", "chimeraclient", "krakenclient", "leviathanclient", "basiliskclient", "golemclient", "ifritclient", "tenguclient", "raijinclient", "susanooclient",
-			"osirisclient", "horusclient", "thothclient", "atumclient", "anhurclient", "montucclient", "kamosclient", "maraxsisclient", "thunderhack", "thunderhackrecode", "boze", "bozeclient", "slinky", "slinkyclient", "dreamclient", "doomsday", "doomsdayclient", "ravenb4", "ravenbplus", "expensive3", "expensive2", "expensive-recode", "nursultanrecode", "nursultan-next", "celestialrecode", "celestial-premium", "wildrecode", "wildclient", "nightx", "nightxclient", "seedcracker", "seedcrackerx", "systemdlc", "systemdlc-client", "sysdlc"
+			"osirisclient", "horusclient", "thothclient", "atumclient", "anhurclient", "montucclient", "kamosclient", "maraxsisclient", "thunderhack", "thunderhackrecode", "boze", "bozeclient", "slinky", "slinkyclient", "dreamclient", "doomsday", "doomsdayclient", "ravenb4", "ravenbplus", "expensive3", "expensive2", "expensive-recode", "nursultanrecode", "nursultan-next", "celestialrecode", "celestial-premium", "wildrecode", "wildclient", "nightx", "nightxclient", "seedcracker", "seedcrackerx", "systemdlc", "systemdlc.com", "systemdlc-client", "systemclient", "delroot", "sysdlc"
 		};
 
 		private static readonly string[] VisualKeywords = new string[36]
@@ -91,7 +91,7 @@ namespace MCCheatChecker
 			24609266L, 42559591L, 137550L, 16855568L, 17406480L
 		};
 
-		private static readonly string[] CheatWebsites = new string[69]
+		private static readonly string[] CheatWebsites = new string[]
 		{
 			"cortexclient.com", "akrien.wtf", "akrien.club", "ammit.cc", "vape.gg", "deadcodehack.org", "deadcode.fun", "nursultan.fun", "nursultan.top", "clowdy.space",
 			"expensiveclient.xyz", "expensive.cc", "expensiveclient.click", "dreampoolhack.ru", "drip.gg", "liquidbounce.net", "rusherhack.org", "meteorclient.com", "wurst-client.tk", "wurst-client.net",
@@ -99,7 +99,8 @@ namespace MCCheatChecker
 			"flux-client.net", "prism-client.com", "flarial.xyz", "flarial.net", "kristalhack.com", "kristal.cc", "nodus2.github.io", "weepcraft.net", "skillaura.com", "skillclient.xyz",
 			"kami.blue", "pyroclient.ru", "pyro.lol", "blatware.ru", "slavehack.ru", "rusohack.ru", "cheat-client.ru", "mchack.ru", "mccheat.ru", "vape.lol",
 			"vape.pw", "vaper.gg", "celestial-client.net", "celestial.fun", "celestial.su", "paragon-client.com", "minced.cc", "wexside.net", "exloader.net", "flauncher.net",
-			"vegaline.fun", "boberware.ru", "rynware.ru", "neverhook.ru", "zenware.fun", "zenware.cc", "norules.fun", "kion.top", "mercu.cc"
+			"vegaline.fun", "boberware.ru", "rynware.ru", "neverhook.ru", "zenware.fun", "zenware.cc", "norules.fun", "kion.top", "mercu.cc",
+			"systemdlc.com", "systemdlc.fun", "systemdlc.ru", "systemdlc.su", "t.me/systemdlc", "vk.com/systemdlc"
 		};
 
 		private static readonly string[] LegitGameNames = new string[25]
@@ -1414,7 +1415,20 @@ namespace MCCheatChecker
 			Tuple.Create<string, Func<List<CheckResult>>>("🖥️ Инспектор гипервизоров, песочниц и сокрытия экрана (Anti-VM / Anti-Capture)...", ManualChecks.RunHypervisorVmAndSandboxEvasionCheck),
 			Tuple.Create<string, Func<List<CheckResult>>>("💬 Инспектор Discord, Rich Presence и RPC криминалистики...", ManualChecks.RunDiscordRichPresenceAndRpcForensicsCheck),
 			Tuple.Create<string, Func<List<CheckResult>>>("🔬 Форензика памяти System Informer / Process Hacker 2 (javaw, explorer, svchost, csrss)...", SystemInformerForensicsEngine.RunDetectorChecks),
-			Tuple.Create<string, Func<List<CheckResult>>>("🧬 Luyten JAR / HxD DLL / BAM / EventLog / SystemDLC форензика...", HighLevelLuytenHxdEngine.RunDetectorChecks)
+			Tuple.Create<string, Func<List<CheckResult>>>("🧬 Luyten JAR / HxD DLL / BAM / EventLog / SystemDLC форензика...", HighLevelLuytenHxdEngine.RunDetectorChecks),
+			Tuple.Create<string, Func<List<CheckResult>>>("🎯 Глубокий аудит SystemDLC и Health Indicator модов (5.05)...", DeepSystemDlcAndHealthIndicatorEngine.RunDetectorChecks),
+			Tuple.Create<string, Func<List<CheckResult>>>("👥 Форензика вторых аккаунтов, скрытых профилей и сессий Windows (5.08)...", WindowsMultiAccountForensicsEngine.RunDetectorChecks),
+			Tuple.Create<string, Func<List<CheckResult>>>("👁️ Живой монитор файловой системы и анти-вайп (5.08)...", LiveFileWatcherEngine.RunDetectorChecks),
+			Tuple.Create<string, Func<List<CheckResult>>>("🧬 Глубокий инспектор USN Journal, откатов и Event 3079 (5.08)...", DeepUsnJournalAndAntiWipeEngine.RunDetectorChecks),
+			Tuple.Create<string, Func<List<CheckResult>>>("🎧 Аудио-кликеры, Sound-Hook и пейлоады в ресурспаках (5.01/5.08)...", AudioAutoclickerAndSoundForensicsEngine.RunDetectorChecks),
+			Tuple.Create<string, Func<List<CheckResult>>>("🗂️ Реконструкция удалённых чит-папок и USB в ShellBags (5.08)...", RegistryShellBagsForensicsEngine.RunDetectorChecks),
+			Tuple.Create<string, Func<List<CheckResult>>>("📎 Глубокий аудит потоков NTFS ADS и Zone.Identifier (5.01/5.08)...", NtfsAlternateDataStreamsForensicsEngine.RunDetectorChecks),
+			Tuple.Create<string, Func<List<CheckResult>>>("🔎 Глубокий аудит индекса Windows Search (Windows.edb) (5.01/5.08)...", WindowsSearchIndexForensicsEngine.RunDetectorChecks),
+			Tuple.Create<string, Func<List<CheckResult>>>("🐚 Глубокий аудит истории PowerShell и ScriptBlock 4104 (5.01/5.08)...", PowerShellHistoryAndScriptBlockForensicsEngine.RunDetectorChecks),
+			Tuple.Create<string, Func<List<CheckResult>>>("🌐 Глубокий аудит кэша DNS, hosts и исходящих сокетов (5.01/5.08)...", DnsCacheAndNetworkSocketForensicsEngine.RunDetectorChecks),
+			Tuple.Create<string, Func<List<CheckResult>>>("🕒 Глубокий аудит Activity History (ActivitiesCache.db) (5.01/5.08)...", WindowsActivityHistoryForensicsEngine.RunDetectorChecks),
+			Tuple.Create<string, Func<List<CheckResult>>>("🛡️ Глубокий аудит журналов событий Windows и Anti-Tamper (5.08)...", WindowsEventLogAntiTamperEngine.RunDetectorChecks),
+			Tuple.Create<string, Func<List<CheckResult>>>("🦠 История угроз Windows Defender, карантин и SmartScreen (5.01/5.08)...", DefenderThreatHistoryForensicsEngine.RunDetectorChecks)
 			};
 			int totalSteps = array.Length;
 			int completedSteps = 0;
@@ -12734,6 +12748,13 @@ public static string ResolveNtDevicePath(string ntPath)
 			list6.Add(new string[] { "systemdlc", "config.json" });
 			list6.Add(new string[] { ".systemdlc", "config.json" });
 			list6.Add(new string[] { "systemdlc", "license.json" });
+			list6.Add(new string[] { "systemdlc", "system.cfg" });
+			list6.Add(new string[] { ".systemdlc", "system.cfg" });
+			list6.Add(new string[] { "systemdlc", "safemod.cfg" });
+			list6.Add(new string[] { "systemclient", "config.json" });
+			list6.Add(new string[] { "systemclient", "system.cfg" });
+			list6.Add(new string[] { "systemclient", "license.json" });
+			list6.Add(new string[] { "system", "safemod.cfg" });
 
 			string[] array2 = new string[]
 			{

@@ -106,7 +106,7 @@ namespace MCCheatChecker
 			pnlHeader.Controls.Add(lblTitle);
 
 			lblSubtitle = new Label();
-			lblSubtitle.Text = string.Format("Игрок: {0} | Декомпиляция байткода модов (Forge/Fabric/LabyMod), Hex-аудит DLL, BAM неподписанные, Журналы событий и SystemDLC", targetPlayer);
+			lblSubtitle.Text = string.Format("Игрок: {0} | Декомпиляция байткода (Forge/Fabric/LabyMod), Hex-аудит DLL, подмена sodium/lithium, --gameDir, BAM, Журналы и 15-слойный SystemDLC", targetPlayer);
 			lblSubtitle.Font = Ui.FontBody(8.8f);
 			lblSubtitle.ForeColor = Ui.TextSecondary;
 			lblSubtitle.AutoSize = true;
@@ -733,8 +733,10 @@ namespace MCCheatChecker
 			sb.AppendLine("   - События журналов Windows: 3079 (очистка USN), 1102 / 104 (очистка журналов), 4616 (смена времени), 7, 7036, 1001,");
 			sb.AppendLine("     1002, 1074, 4663, 4688, 4660. Кэши программ и диалогов проводника в системном реестре.");
 			sb.AppendLine();
-			sb.AppendLine("5. SYSTEMDLC DEEP DETECTOR:");
-			sb.AppendLine("   - Проверка системного диска, пользовательских каталогов, кэша запуска, реестра, памяти и модов по профилю SystemDLC.");
+			sb.AppendLine("5. 15-СЛОЙНЫЙ SYSTEMDLC И ПОДМЕНА МОДОВ (SAFEMOD / --GAMEDIR / ZIP / CFG):");
+			sb.AppendLine("   - Проверка системных/скрытых папок, глубокий разбор .zip архивов и .cfg конфигов (SafeMod / SelfDestruct / delroot),");
+			sb.AppendLine("     динамический поиск --gameDir запущенного javaw.exe, аудит подменённых sodium/lithium модов и встроенных DLL,");
+			sb.AppendLine("     а также следов SystemDLC в кэшах запуска (BAM/ShimCache/PCA), буфере обмена, уведомлениях и журналах Windows.");
 			return sb.ToString();
 		}
 

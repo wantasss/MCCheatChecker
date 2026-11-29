@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Diagnostics.Eventing.Reader;
 using System.IO;
 using System.IO.Compression;
+using System.Management;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Security.Cryptography.X509Certificates;
@@ -132,7 +133,9 @@ namespace MCCheatChecker
 			"/doomsday/", "/vape/", "/catlavan/", "/deadcode/", "/delta/",
 			"/flint/", "/rockstar/", "/boberware/", "/tenacity/", "/novoline/",
 			"/rise/", "/drip/", "/wild/", "/minced/", "/wexside/", "/hitbox/",
-			"/killaura/", "/silentaim/", "/triggerbot/", "/systemdlc/", "/sysdlc/"
+			"/killaura/", "/silentaim/", "/triggerbot/", "/systemdlc/", "/sysdlc/",
+			"/me/systemdlc/", "/com/systemdlc/", "/torohealth/", "/vazkii/neat/",
+			"/damageindicators/", "/healthindicator/", "/healthbar/", "/totemcounter/", "/popcounter/"
 		};
 
 		private static readonly string[] StandardLegitimateModIds = new string[]
@@ -200,7 +203,9 @@ namespace MCCheatChecker
 
 		private static readonly string[] SystemDlcKeywords = new string[]
 		{
-			"fun.systemdlc", "ru.systemdlc", "system.dlc", "systemdlc", "sysdlc"
+			"fun.systemdlc", "ru.systemdlc", "me.systemdlc", "com.systemdlc",
+			"systemdlc.com", "systemdlc.fun", "systemdlc.ru", "systemdlc.su",
+			"systemclient", "system.dlc", "systemdlc", "sysdlc", "delroot"
 		};
 
 		private static readonly string[] SafeTempInstallerPrefixes = new string[]
@@ -474,7 +479,142 @@ namespace MCCheatChecker
 			}
 		}
 
-		private static List<string> DiscoverAllModJarPaths(string extraModsDir)
+		internal static List<string> DiscoverLauncherInstanceDirectories()
+		{
+			HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			List<string> dirs = new List<string>();
+			string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+			string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+			string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+			string[] directRoots = new string[]
+			{
+				Path.Combine(appData, ".minecraft"),
+				Path.Combine(appData, @"EvoVis\instance\mc"),
+				Path.Combine(appData, ".feather"),
+				Path.Combine(appData, @".tlauncher\legacy\Minecraft\game")
+			};
+			for (int i = 0; i < directRoots.Length; i++)
+			{
+				if (Directory.Exists(directRoots[i]) && seen.Add(directRoots[i])) dirs.Add(directRoots[i]);
+			}
+
+			string[] globParents = new string[]
+			{
+				Path.Combine(appData, @"PrismLauncher\instances"),
+				Path.Combine(appData, @"MultiMC\instances"),
+				Path.Combine(appData, @"ModrinthApp\profiles"),
+				Path.Combine(userProfile, @"curseforge\minecraft\Instances"),
+				Path.Combine(userProfile, @".lunarclient\offline"),
+				Path.Combine(appData, @".tlauncher\mcl\Minecraft\game\versions"),
+				Path.Combine(localAppData, @"Packages\Microsoft.4297127D64EC6_8wekyb3d8bbwe\LocalCache\Local")
+			};
+			for (int p = 0; p < globParents.Length; p++)
+			{
+				try
+				{
+					if (!Directory.Exists(globParents[p])) continue;
+					string[] children = Directory.GetDirectories(globParents[p]);
+					for (int c = 0; c < children.Length; c++)
+					{
+						string child = children[c];
+						string mcSub = Path.Combine(child, "minecraft");
+						string dotMcSub = Path.Combine(child, ".minecraft");
+						if (Directory.Exists(mcSub) && seen.Add(mcSub)) dirs.Add(mcSub);
+						if (Directory.Exists(dotMcSub) && seen.Add(dotMcSub)) dirs.Add(dotMcSub);
+						if (seen.Add(child)) dirs.Add(child);
+					}
+				}
+				catch { }
+			}
+
+			// Scan fixed drives for custom .minecraft directories (e.g. D:\.minecraft, D:\Games\.minecraft)
+			try
+			{
+				DriveInfo[] drives = DriveInfo.GetDrives();
+				for (int i = 0; i < drives.Length; i++)
+				{
+					if (!drives[i].IsReady || drives[i].DriveType != DriveType.Fixed) continue;
+					string root = drives[i].RootDirectory.FullName;
+					string[] driveCandidates = new string[]
+					{
+						Path.Combine(root, ".minecraft"),
+						Path.Combine(root, @"Games\.minecraft"),
+						Path.Combine(root, @"Minecraft\.minecraft"),
+						Path.Combine(root, "Minecraft")
+					};
+					for (int dc = 0; dc < driveCandidates.Length; dc++)
+					{
+						if (Directory.Exists(driveCandidates[dc]) && seen.Add(driveCandidates[dc]))
+						{
+							dirs.Add(driveCandidates[dc]);
+						}
+					}
+				}
+			}
+			catch { }
+
+			// Dynamically extract --gameDir from running javaw/java processes
+			List<string> dynMods;
+			List<string> dynGameDirs = ExtractRunningJvmPaths(out dynMods);
+			for (int g = 0; g < dynGameDirs.Count; g++)
+			{
+				if (Directory.Exists(dynGameDirs[g]) && seen.Add(dynGameDirs[g]))
+				{
+					dirs.Add(dynGameDirs[g]);
+				}
+			}
+
+			return dirs;
+		}
+
+		internal static List<string> ExtractRunningJvmPaths(out List<string> explicitModJarsOrDirs)
+		{
+			List<string> gameDirs = new List<string>();
+			explicitModJarsOrDirs = new List<string>();
+			try
+			{
+				using (ManagementObjectSearcher s = new ManagementObjectSearcher("SELECT CommandLine FROM Win32_Process WHERE Name='javaw.exe' OR Name='java.exe'"))
+				{
+					foreach (ManagementObject obj in s.Get())
+					{
+						string cmd = (obj["CommandLine"] ?? "").ToString();
+						if (string.IsNullOrEmpty(cmd)) continue;
+
+						Match mGd = Regex.Match(cmd, @"--gameDir(?:=|\s+)(?:""([^""]+)""|([^\s""]+))", RegexOptions.IgnoreCase);
+						if (mGd.Success)
+						{
+							string gd = !string.IsNullOrEmpty(mGd.Groups[1].Value) ? mGd.Groups[1].Value : mGd.Groups[2].Value;
+							gd = gd.Trim().TrimEnd('\\');
+							if (!string.IsNullOrEmpty(gd)) gameDirs.Add(gd);
+						}
+
+						MatchCollection mAddMods = Regex.Matches(cmd, @"-Dfabric\.addMods(?:=)(?:""([^""]+)""|([^\s""]+))", RegexOptions.IgnoreCase);
+						foreach (Match am in mAddMods)
+						{
+							string raw = !string.IsNullOrEmpty(am.Groups[1].Value) ? am.Groups[1].Value : am.Groups[2].Value;
+							string[] parts = raw.Split(new char[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries);
+							for (int p = 0; p < parts.Length; p++)
+							{
+								string clean = parts[p].Trim();
+								if (!string.IsNullOrEmpty(clean)) explicitModJarsOrDirs.Add(clean);
+							}
+						}
+
+						MatchCollection mAgents = Regex.Matches(cmd, @"-javaagent:(?:""([^""]+\.jar)""|([^\s""]+\.jar))", RegexOptions.IgnoreCase);
+						foreach (Match ag in mAgents)
+						{
+							string ap = !string.IsNullOrEmpty(ag.Groups[1].Value) ? ag.Groups[1].Value : ag.Groups[2].Value;
+							if (!string.IsNullOrEmpty(ap)) explicitModJarsOrDirs.Add(ap.Trim());
+						}
+					}
+				}
+			}
+			catch { }
+			return gameDirs;
+		}
+
+		internal static List<string> DiscoverAllModJarPaths(string extraModsDir)
 		{
 			HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			List<string> result = new List<string>();
@@ -485,22 +625,20 @@ namespace MCCheatChecker
 				modDirs.Add(extraModsDir);
 			}
 
-			string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-			string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-			string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+			List<string> instances = DiscoverLauncherInstanceDirectories();
+			for (int i = 0; i < instances.Count; i++)
+			{
+				AddModsDirAndVersionSubdirs(Path.Combine(instances[i], "mods"), modDirs);
+			}
 
-			AddModsDirAndVersionSubdirs(Path.Combine(appData, @".minecraft\mods"), modDirs);
-			AddModsDirAndVersionSubdirs(Path.Combine(appData, @"EvoVis\instance\mc\mods"), modDirs);
-			AddModsDirAndVersionSubdirs(Path.Combine(appData, @".feather\mods"), modDirs);
-			AddModsDirAndVersionSubdirs(Path.Combine(appData, @".tlauncher\legacy\Minecraft\game\mods"), modDirs);
-
-			TryAddGlobModsDirs(Path.Combine(appData, @"PrismLauncher\instances"), new string[] { @"minecraft\mods", @".minecraft\mods" }, modDirs);
-			TryAddGlobModsDirs(Path.Combine(appData, @"MultiMC\instances"), new string[] { @"minecraft\mods", @".minecraft\mods" }, modDirs);
-			TryAddGlobModsDirs(Path.Combine(appData, @"ModrinthApp\profiles"), new string[] { "mods" }, modDirs);
-			TryAddGlobModsDirs(Path.Combine(userProfile, @"curseforge\minecraft\Instances"), new string[] { "mods" }, modDirs);
-			TryAddGlobModsDirs(Path.Combine(userProfile, @".lunarclient\offline"), new string[] { "mods" }, modDirs);
-			TryAddGlobModsDirs(Path.Combine(appData, @".tlauncher\mcl\Minecraft\game\versions"), new string[] { "mods" }, modDirs);
-			TryAddGlobModsDirs(Path.Combine(localAppData, @"Packages\Microsoft.4297127D64EC6_8wekyb3d8bbwe\LocalCache\Local"), new string[] { "mods" }, modDirs);
+			List<string> dynExtras;
+			ExtractRunningJvmPaths(out dynExtras);
+			for (int e = 0; e < dynExtras.Count; e++)
+			{
+				string p = dynExtras[e];
+				if (Directory.Exists(p)) modDirs.Add(p);
+				else if (File.Exists(p) && p.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) && seen.Add(p)) result.Add(p);
+			}
 
 			for (int d = 0; d < modDirs.Count; d++)
 			{
@@ -539,24 +677,6 @@ namespace MCCheatChecker
 			catch { }
 		}
 
-		private static void TryAddGlobModsDirs(string instancesRoot, string[] relativeModSubpaths, List<string> targetList)
-		{
-			try
-			{
-				if (!Directory.Exists(instancesRoot)) return;
-				string[] dirs = Directory.GetDirectories(instancesRoot);
-				for (int i = 0; i < dirs.Length; i++)
-				{
-					for (int r = 0; r < relativeModSubpaths.Length; r++)
-					{
-						string candidate = Path.Combine(dirs[i], relativeModSubpaths[r]);
-						AddModsDirAndVersionSubdirs(candidate, targetList);
-					}
-				}
-			}
-			catch { }
-		}
-
 		private static HighLevelEvidenceItem AnalyzeModJarFile(string jarPath)
 		{
 			if (string.IsNullOrEmpty(jarPath) || !File.Exists(jarPath)) return null;
@@ -570,6 +690,12 @@ namespace MCCheatChecker
 			bool hasForgeMeta = false;
 			bool hasLabyMeta = false;
 			bool hasJavaAgentManifest = false;
+			bool hasRealOptPackage = false;
+			bool hasSafeModPathOrId = false;
+			bool hasSafeModCpToken = false;
+			int rawClassCount = 0;
+			HashSet<string> jarCheatCoSignals = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			List<string> unexpectedNativeDlls = new List<string>();
 
 			List<string> explicitCheatEvidence = new List<string>();
 			List<string> systemDlcEvidence = new List<string>();
@@ -594,6 +720,29 @@ namespace MCCheatChecker
 						string entryPath = entry.FullName ?? "";
 						string entryLower = entryPath.ToLowerInvariant();
 
+						if (entryLower.EndsWith(".class")) rawClassCount++;
+
+						if (entryLower.StartsWith("net/caffeinemc/") || entryLower.StartsWith("me/jellysquid/") ||
+							entryLower.StartsWith("net/irisshaders/") || entryLower.StartsWith("net/coderbot/"))
+						{
+							hasRealOptPackage = true;
+						}
+
+						if (entryLower.Contains("/safemod/") || entryLower.StartsWith("safemod/") || entryLower.Contains("safemod.mixin"))
+						{
+							hasSafeModPathOrId = true;
+							systemDlcEvidence.Add("SafeMod entry:" + entryPath);
+						}
+
+						if (entryLower.EndsWith(".dll"))
+						{
+							string dllName = Path.GetFileName(entryLower);
+							if (!ProcessMemoryScanner.IsLegitimateMinecraftNativeDll(dllName, entryPath))
+							{
+								unexpectedNativeDlls.Add(entryPath);
+							}
+						}
+
 						if (entryLower == "fabric.mod.json")
 						{
 							hasFabricMeta = true;
@@ -603,6 +752,11 @@ namespace MCCheatChecker
 							Match mName = ModNameJsonRegex.Match(json);
 							if (mName.Success) modName = mName.Groups[1].Value.Trim();
 							string jsonLow = json.ToLowerInvariant();
+							if (modId.Equals("safemod", StringComparison.OrdinalIgnoreCase))
+							{
+								hasSafeModPathOrId = true;
+								systemDlcEvidence.Add("fabric.mod.json id=safemod");
+							}
 							foreach (string sd in SystemDlcKeywords)
 							{
 								if (ContainsWordToken(jsonLow, sd)) systemDlcEvidence.Add("fabric.mod.json:" + sd);
@@ -671,13 +825,23 @@ namespace MCCheatChecker
 					else if (hasFabricMeta) modCore = "Fabric";
 					else if (hasForgeMeta) modCore = "Forge";
 
-					bool isCpvpWhite = ServerRulesProfileManager.IsCpvpWhitelisted(fileName) ||
+					bool isSpoofedOptMod = IsSpoofedCoreOptimizationMod(fileName, modId, rawClassCount, hasRealOptPackage);
+					if (isSpoofedOptMod)
+					{
+						explicitCheatEvidence.Add("Подмена мода (" + fileName + "): отсутствуют оригинальные пакеты оптимизации");
+					}
+					if (unexpectedNativeDlls.Count > 0)
+					{
+						explicitCheatEvidence.Add("Встроенная неизвестная DLL: " + string.Join(", ", DeduplicateTake(unexpectedNativeDlls, 4)));
+					}
+
+					bool isCpvpWhite = !isSpoofedOptMod && (ServerRulesProfileManager.IsCpvpWhitelisted(fileName) ||
 						(!string.IsNullOrEmpty(modId) && ServerRulesProfileManager.IsCpvpWhitelisted(modId)) ||
 						CheatDatabases.IsAllowedCpvpOptimizer(fileName) ||
 						(!string.IsNullOrEmpty(modId) && CheatDatabases.IsAllowedCpvpOptimizer(modId)) ||
-						(!string.IsNullOrEmpty(modName) && CheatDatabases.IsAllowedCpvpOptimizer(modName));
+						(!string.IsNullOrEmpty(modName) && CheatDatabases.IsAllowedCpvpOptimizer(modName)));
 
-					bool isStandardLegitMod = IsStandardLegitMod(fileName, modId);
+					bool isStandardLegitMod = !isSpoofedOptMod && IsStandardLegitMod(fileName, modId);
 
 					// Pass 2: Extract Constant Pool & source strings from .class entries
 					int classEntriesInspected = 0;
@@ -707,7 +871,7 @@ namespace MCCheatChecker
 							}
 						}
 
-						// Explicit SystemDLC inside class
+						// Explicit SystemDLC & SafeMod/Cheat co-signals inside class
 						for (int s = 0; s < cpStrings.Count; s++)
 						{
 							string tokLow = cpStrings[s].ToLowerInvariant();
@@ -719,6 +883,18 @@ namespace MCCheatChecker
 									break;
 								}
 							}
+							if (ContainsWordToken(tokLow, "safemod") && !tokLow.Contains("safemode") && !tokLow.Contains("safeboot"))
+							{
+								hasSafeModCpToken = true;
+							}
+							if (ContainsWordToken(tokLow, "selfdestruct")) jarCheatCoSignals.Add("SelfDestruct");
+							if (ContainsWordToken(tokLow, "delroot")) jarCheatCoSignals.Add("DelRoot");
+							if (ContainsWordToken(tokLow, "killaura")) jarCheatCoSignals.Add("KillAura");
+							if (ContainsWordToken(tokLow, "autocrystal")) jarCheatCoSignals.Add("AutoCrystal");
+							if (ContainsWordToken(tokLow, "triggerbot")) jarCheatCoSignals.Add("TriggerBot");
+							if (ContainsWordToken(tokLow, "aimassist")) jarCheatCoSignals.Add("AimAssist");
+							if (ContainsWordToken(tokLow, "targethud")) jarCheatCoSignals.Add("TargetHUD");
+							if (ContainsWordToken(tokLow, "torohealth")) jarCheatCoSignals.Add("ToroHealth");
 						}
 
 						if (isCpvpWhite) continue;
@@ -966,6 +1142,20 @@ namespace MCCheatChecker
 							bestTemplateKind = "REGEX MODS (LabyMod)";
 						}
 					}
+
+					if (hasSafeModCpToken && (hasSafeModPathOrId || jarCheatCoSignals.Count > 0 || systemDlcEvidence.Count > 0))
+					{
+						string coStr = jarCheatCoSignals.Count > 0 ? string.Join("+", DeduplicateTake(new List<string>(jarCheatCoSignals), 4)) : "SystemDLC";
+						systemDlcEvidence.Add("SafeMod (" + coStr + ")");
+					}
+					else if (!isCpvpWhite && jarCheatCoSignals.Contains("SelfDestruct") && jarCheatCoSignals.Count >= 2)
+					{
+						explicitCheatEvidence.Add("SafeMod/Argon (" + string.Join("+", DeduplicateTake(new List<string>(jarCheatCoSignals), 4)) + ")");
+					}
+					if (jarCheatCoSignals.Contains("ToroHealth"))
+					{
+						explicitCheatEvidence.Add("ToroHealth / Health Indicator");
+					}
 				}
 			}
 			catch (Exception ex)
@@ -1014,20 +1204,21 @@ namespace MCCheatChecker
 				if (explicitCheatEvidence.Count > 0) sigList.AddRange(DeduplicateTake(explicitCheatEvidence, 5));
 				string matchedText = string.Join(", ", sigList.ToArray());
 
+				bool isHealthHudOnly = bestTemplateHits.Count < 2 && explicitCheatEvidence.Count > 0 && AllAreHealthHudEvidence(explicitCheatEvidence);
 				string verdict = bestTemplateHits.Count >= 2
 					? bestTemplateKind
-					: "Чит-пакет внутри мода";
+					: (isHealthHudOnly ? "Запрещённый Health Indicator мод (5.05)" : "Чит-пакет внутри мода");
 
 				return new HighLevelEvidenceItem
 				{
-					SourceModule = "Luyten JAR / REGEX MODS",
+					SourceModule = isHealthHudOnly ? "Luyten JAR / Health HUD (5.05)" : "Luyten JAR / REGEX MODS",
 					Category = HighLevelCheckCategory.LuytenMods,
 					TargetName = fileName,
 					CoreOrType = modCore + (string.IsNullOrEmpty(modId) ? "" : (" [" + modId + "]")),
 					MatchedSignatures = matchedText,
 					TimeOrSize = sizeText,
 					Verdict = verdict,
-					RuleViolation = hasJavaAgentManifest ? "5.01 / 5.08" : "5.01",
+					RuleViolation = isHealthHudOnly ? "5.05" : (hasJavaAgentManifest ? "5.01 / 5.08" : "5.01"),
 					Description = string.Format("Обнаружена комбинация REGEX MODS ({0} совп.) в классе {1} мода {2}",
 						sigList.Count, string.IsNullOrEmpty(bestTemplateClass) ? "—" : bestTemplateClass, fileName),
 					FullDetails = "Файл: " + jarPath + "\r\nЯдро: " + modCore +
@@ -1076,7 +1267,7 @@ namespace MCCheatChecker
 			};
 		}
 
-		private static List<string> ExtractClassConstantPoolAndText(byte[] data)
+		internal static List<string> ExtractClassConstantPoolAndText(byte[] data)
 		{
 			List<string> results = new List<string>();
 			if (data == null || data.Length < 10) return results;
@@ -1171,6 +1362,26 @@ namespace MCCheatChecker
 			return token;
 		}
 
+		private static bool IsSpoofedCoreOptimizationMod(string fileName, string modId, int rawClassCount, bool hasRealOptPackage)
+		{
+			if (hasRealOptPackage || rawClassCount <= 0) return false;
+			string fnLow = (fileName ?? "").ToLowerInvariant();
+			string idLow = (modId ?? "").ToLowerInvariant();
+			if (idLow.Contains("extra") || idLow.Contains("options") || idLow.Contains("compat") || idLow.Contains("addon") || idLow.Contains("fix"))
+			{
+				if (idLow != "sodium" && idLow != "lithium" && idLow != "iris") return false;
+			}
+			if (fnLow.Contains("extra") || fnLow.Contains("options") || fnLow.Contains("compat") || fnLow.Contains("addon"))
+			{
+				if (idLow != "sodium" && idLow != "lithium" && idLow != "iris") return false;
+			}
+			return idLow == "sodium" || idLow == "lithium" || idLow == "iris" ||
+				fnLow == "sodium.jar" || fnLow == "lithium.jar" || fnLow == "iris.jar" ||
+				fnLow.StartsWith("sodium-") || fnLow.StartsWith("sodium_") ||
+				fnLow.StartsWith("lithium-") || fnLow.StartsWith("lithium_") ||
+				fnLow.StartsWith("iris-") || fnLow.StartsWith("iris_");
+		}
+
 		private static bool IsStandardLegitMod(string fileName, string modId)
 		{
 			string fnLow = (fileName ?? "").ToLowerInvariant();
@@ -1184,6 +1395,22 @@ namespace MCCheatChecker
 				}
 			}
 			return false;
+		}
+
+		private static bool AllAreHealthHudEvidence(List<string> ev)
+		{
+			if (ev == null || ev.Count == 0) return false;
+			for (int i = 0; i < ev.Count; i++)
+			{
+				string s = (ev[i] ?? "").ToLowerInvariant();
+				if (!(s.Contains("/torohealth/") || s.Contains("/vazkii/neat/") ||
+					s.Contains("/damageindicators/") || s.Contains("/healthindicator/") ||
+					s.Contains("/healthbar/") || s.Contains("/totemcounter/") || s.Contains("/popcounter/")))
+				{
+					return false;
+				}
+			}
+			return true;
 		}
 
 		private static bool IsExplicitCheatFileName(string fileName)
@@ -2636,7 +2863,7 @@ namespace MCCheatChecker
 			return ContainsIdentifierToken(tok, ident);
 		}
 
-		private static bool ContainsWordToken(string lowerText, string lowerToken)
+		internal static bool ContainsWordToken(string lowerText, string lowerToken)
 		{
 			if (string.IsNullOrEmpty(lowerText) || string.IsNullOrEmpty(lowerToken)) return false;
 			int idx = 0;
@@ -2687,14 +2914,14 @@ namespace MCCheatChecker
 			return list.ToArray();
 		}
 
-		private static string ReadZipEntryText(ZipArchiveEntry entry, int maxBytes)
+		internal static string ReadZipEntryText(ZipArchiveEntry entry, int maxBytes)
 		{
 			byte[] raw = ReadZipEntryBytes(entry, maxBytes);
 			if (raw == null || raw.Length == 0) return "";
 			return Encoding.UTF8.GetString(raw);
 		}
 
-		private static byte[] ReadZipEntryBytes(ZipArchiveEntry entry, int maxBytes)
+		internal static byte[] ReadZipEntryBytes(ZipArchiveEntry entry, int maxBytes)
 		{
 			try
 			{
@@ -2715,7 +2942,7 @@ namespace MCCheatChecker
 			catch { return null; }
 		}
 
-		private static string DecodeAsciiPrintableAndNullSpaced(byte[] data)
+		internal static string DecodeAsciiPrintableAndNullSpaced(byte[] data)
 		{
 			char[] chars = new char[data.Length];
 			for (int i = 0; i < data.Length; i++)
@@ -2726,7 +2953,7 @@ namespace MCCheatChecker
 			return new string(chars);
 		}
 
-		private static string DecodeUtf16LeSafe(byte[] data)
+		internal static string DecodeUtf16LeSafe(byte[] data)
 		{
 			int len = data.Length / 2;
 			char[] chars = new char[len];
@@ -2807,7 +3034,7 @@ namespace MCCheatChecker
 			return false;
 		}
 
-		private static bool IsFileAuthenticodeSigned(string filePath)
+		internal static bool IsFileAuthenticodeSigned(string filePath)
 		{
 			if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath)) return false;
 			try

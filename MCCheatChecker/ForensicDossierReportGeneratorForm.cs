@@ -1505,6 +1505,357 @@ namespace MCCheatChecker
 			}
 			catch { }
 
+			// Check 38: Deep SystemDLC & Health Indicator (5.05) Audit
+			try
+			{
+				List<CheckResult> dsResults = ManualChecks.RunDeepSystemDlcAndHealthIndicatorCheck();
+				if (dsResults != null)
+				{
+					foreach (CheckResult cr in dsResults)
+					{
+						if (cr.Detected && (cr.Severity == CheckSeverity.Critical || cr.Severity == CheckSeverity.Warning))
+						{
+							evidenceList.Add(new DossierEvidenceItem
+							{
+								Index = idx++,
+								ModuleName = "Deep SystemDLC & Health HUD",
+								ArtifactName = cr.Name,
+								TargetRule = (cr.Name != null && cr.Name.IndexOf("Health", StringComparison.OrdinalIgnoreCase) >= 0) ? "5.05" : (cr.Severity == CheckSeverity.Critical ? "5.01 / 5.08" : "5.08"),
+								Severity = cr.Severity == CheckSeverity.Critical ? "CRITICAL" : "WARNING",
+								EvidenceDetails = !string.IsNullOrEmpty(cr.Evidence) ? cr.Evidence : cr.Detail,
+								Sha256OrPath = @"SystemDLC 15-Layer (SafeMod / --gameDir / Spoofed JARs) & Health HUD (5.05)",
+								Timestamp = DateTime.Now
+							});
+						}
+					}
+				}
+			}
+			catch { }
+
+			// Check 39: Windows Multi-Account & Hidden Profile Forensics
+			try
+			{
+				List<CheckResult> maResults = ManualChecks.RunWindowsMultiAccountAndHiddenProfileCheck();
+				if (maResults != null)
+				{
+					foreach (CheckResult cr in maResults)
+					{
+						if (cr.Detected && (cr.Severity == CheckSeverity.Critical || cr.Severity == CheckSeverity.Warning))
+						{
+							evidenceList.Add(new DossierEvidenceItem
+							{
+								Index = idx++,
+								ModuleName = "Windows Multi-Account & Hidden Profile",
+								ArtifactName = cr.Name,
+								TargetRule = cr.Severity == CheckSeverity.Critical ? "5.08" : "5.01 / 5.08",
+								Severity = cr.Severity == CheckSeverity.Critical ? "CRITICAL" : "WARNING",
+								EvidenceDetails = !string.IsNullOrEmpty(cr.Evidence) ? cr.Evidence : cr.Detail,
+								Sha256OrPath = @"Windows Profiles / WTS / MS Xbox / Launchers",
+								Timestamp = DateTime.Now
+							});
+						}
+					}
+				}
+			}
+			catch { }
+
+			// Check 40: Live File Watcher & Anti-Wipe Monitor (5.08)
+			try
+			{
+				List<CheckResult> lwResults = ManualChecks.RunLiveFileWatcherCheck();
+				if (lwResults != null)
+				{
+					foreach (CheckResult cr in lwResults)
+					{
+						if (cr.Detected && (cr.Severity == CheckSeverity.Critical || cr.Severity == CheckSeverity.Warning))
+						{
+							evidenceList.Add(new DossierEvidenceItem
+							{
+								Index = idx++,
+								ModuleName = "Live File Watcher (Anti-Wipe)",
+								ArtifactName = cr.Name,
+								TargetRule = "5.08",
+								Severity = cr.Severity == CheckSeverity.Critical ? "CRITICAL" : "WARNING",
+								EvidenceDetails = !string.IsNullOrEmpty(cr.Evidence) ? cr.Evidence : cr.Detail,
+								Sha256OrPath = @"Live FileSystemWatcher (Deletes / Renames / Burst)",
+								Timestamp = DateTime.Now
+							});
+						}
+					}
+				}
+			}
+			catch { }
+
+			// Check 41: Deep USN Journal Rollback, Truncation & Wipe Hunter (5.08)
+			try
+			{
+				List<CheckResult> usnResults = ManualChecks.RunDeepUsnJournalAndAntiWipeCheck();
+				if (usnResults != null)
+				{
+					foreach (CheckResult cr in usnResults)
+					{
+						if (cr.Detected && (cr.Severity == CheckSeverity.Critical || cr.Severity == CheckSeverity.Warning))
+						{
+							evidenceList.Add(new DossierEvidenceItem
+							{
+								Index = idx++,
+								ModuleName = "Deep USN Journal Hunter (5.08)",
+								ArtifactName = cr.Name,
+								TargetRule = "5.08",
+								Severity = cr.Severity == CheckSeverity.Critical ? "CRITICAL" : "WARNING",
+								EvidenceDetails = !string.IsNullOrEmpty(cr.Evidence) ? cr.Evidence : cr.Detail,
+								Sha256OrPath = @"NTFS USN (DeviceIoControl / Uptime / Event 3079)",
+								Timestamp = DateTime.Now
+							});
+						}
+					}
+				}
+			}
+			catch { }
+
+			// Section 42: Audio-Reactive Autoclicker, Sound-Hook & Resourcepack Payload Detector
+			try
+			{
+				List<CheckResult> audioResults = ManualChecks.RunAudioAutoclickerAndSoundForensicsCheck();
+				if (audioResults != null)
+				{
+					foreach (CheckResult cr in audioResults)
+					{
+						if (cr.Detected && (cr.Severity == CheckSeverity.Critical || cr.Severity == CheckSeverity.Warning))
+						{
+							evidenceList.Add(new DossierEvidenceItem
+							{
+								Index = idx++,
+								ModuleName = "Audio & Resourcepack Forensics",
+								ArtifactName = cr.Name,
+								TargetRule = (cr.Severity == CheckSeverity.Critical) ? "5.01 / 5.08" : "5.04 / 5.08",
+								Severity = cr.Severity == CheckSeverity.Critical ? "CRITICAL" : "WARNING",
+								EvidenceDetails = !string.IsNullOrEmpty(cr.Evidence) ? cr.Evidence : cr.Detail,
+								Sha256OrPath = @"Audio Clickers / Mic / VAC / Resourcepacks / Audio DLL",
+								Timestamp = DateTime.Now
+							});
+						}
+					}
+				}
+			}
+			catch { }
+
+			// Section 43: Registry ShellBags Deep Deleted Folder & USB Forensics (5.08)
+			try
+			{
+				List<CheckResult> sbResults = ManualChecks.RunRegistryShellBagsForensicsCheck();
+				if (sbResults != null)
+				{
+					foreach (CheckResult cr in sbResults)
+					{
+						if (cr.Detected && (cr.Severity == CheckSeverity.Critical || cr.Severity == CheckSeverity.Warning))
+						{
+							evidenceList.Add(new DossierEvidenceItem
+							{
+								Index = idx++,
+								ModuleName = "Registry ShellBags Deep Forensics",
+								ArtifactName = cr.Name,
+								TargetRule = "5.08",
+								Severity = cr.Severity == CheckSeverity.Critical ? "CRITICAL" : "WARNING",
+								EvidenceDetails = !string.IsNullOrEmpty(cr.Evidence) ? cr.Evidence : cr.Detail,
+								Sha256OrPath = @"HKCU\...\Shell\BagMRU (Deleted Cheat Folders / USB)",
+								Timestamp = DateTime.Now
+							});
+						}
+					}
+				}
+			}
+			catch { }
+
+			// Section 44: NTFS Alternate Data Streams (ADS) & Zone.Identifier Forensics (5.01 / 5.08)
+			try
+			{
+				List<CheckResult> adsResults = ManualChecks.RunNtfsAlternateDataStreamsCheck();
+				if (adsResults != null)
+				{
+					foreach (CheckResult cr in adsResults)
+					{
+						if (cr.Detected && (cr.Severity == CheckSeverity.Critical || cr.Severity == CheckSeverity.Warning))
+						{
+							evidenceList.Add(new DossierEvidenceItem
+							{
+								Index = idx++,
+								ModuleName = "NTFS ADS & Zone.Identifier Forensics",
+								ArtifactName = cr.Name,
+								TargetRule = "5.01 / 5.08",
+								Severity = cr.Severity == CheckSeverity.Critical ? "CRITICAL" : "WARNING",
+								EvidenceDetails = !string.IsNullOrEmpty(cr.Evidence) ? cr.Evidence : cr.Detail,
+								Sha256OrPath = @"NTFS Streams (:Zone.Identifier / Hidden ADS Payload)",
+								Timestamp = DateTime.Now
+							});
+						}
+					}
+				}
+			}
+			catch { }
+
+			// Section 45: Windows Search Index (Windows.edb) Deep Forensics (5.01 / 5.08)
+			try
+			{
+				List<CheckResult> wsResults = ManualChecks.RunWindowsSearchIndexCheck();
+				if (wsResults != null)
+				{
+					foreach (CheckResult cr in wsResults)
+					{
+						if (cr.Detected && (cr.Severity == CheckSeverity.Critical || cr.Severity == CheckSeverity.Warning))
+						{
+							evidenceList.Add(new DossierEvidenceItem
+							{
+								Index = idx++,
+								ModuleName = "Windows Search Index (Windows.edb) Forensics",
+								ArtifactName = cr.Name,
+								TargetRule = "5.01 / 5.08",
+								Severity = cr.Severity == CheckSeverity.Critical ? "CRITICAL" : "WARNING",
+								EvidenceDetails = !string.IsNullOrEmpty(cr.Evidence) ? cr.Evidence : cr.Detail,
+								Sha256OrPath = @"SYSTEMINDEX / C:\ProgramData\Microsoft\Search\Data\Applications\Windows",
+								Timestamp = DateTime.Now
+							});
+						}
+					}
+				}
+			}
+			catch { }
+
+			// Section 46: PowerShell History & ScriptBlock Event Log Forensics (5.01 / 5.08)
+			try
+			{
+				List<CheckResult> psResults = ManualChecks.RunPowerShellHistoryAndScriptBlockCheck();
+				if (psResults != null)
+				{
+					foreach (CheckResult cr in psResults)
+					{
+						if (cr.Detected && (cr.Severity == CheckSeverity.Critical || cr.Severity == CheckSeverity.Warning))
+						{
+							evidenceList.Add(new DossierEvidenceItem
+							{
+								Index = idx++,
+								ModuleName = "PowerShell History & ScriptBlock Forensics",
+								ArtifactName = cr.Name,
+								TargetRule = "5.01 / 5.08",
+								Severity = cr.Severity == CheckSeverity.Critical ? "CRITICAL" : "WARNING",
+								EvidenceDetails = !string.IsNullOrEmpty(cr.Evidence) ? cr.Evidence : cr.Detail,
+								Sha256OrPath = @"PSReadLine ConsoleHost_history.txt / Event 4104 / 400",
+								Timestamp = DateTime.Now
+							});
+						}
+					}
+				}
+			}
+			catch { }
+
+			// Section 47: DNS Cache & Outbound Network Socket Forensics (5.01 / 5.08)
+			try
+			{
+				List<CheckResult> dnsSockResults = ManualChecks.RunDnsCacheAndNetworkSocketCheck();
+				if (dnsSockResults != null)
+				{
+					foreach (CheckResult cr in dnsSockResults)
+					{
+						if (cr.Detected && (cr.Severity == CheckSeverity.Critical || cr.Severity == CheckSeverity.Warning))
+						{
+							evidenceList.Add(new DossierEvidenceItem
+							{
+								Index = idx++,
+								ModuleName = "DNS Cache & Network Socket Forensics",
+								ArtifactName = cr.Name,
+								TargetRule = "5.01 / 5.08",
+								Severity = cr.Severity == CheckSeverity.Critical ? "CRITICAL" : "WARNING",
+								EvidenceDetails = !string.IsNullOrEmpty(cr.Evidence) ? cr.Evidence : cr.Detail,
+								Sha256OrPath = @"DnsGetCacheDataTable / GetExtendedTcpTable / drivers\etc\hosts",
+								Timestamp = DateTime.Now
+							});
+						}
+					}
+				}
+			}
+			catch { }
+
+			// Section 48: Windows Activity History (ActivitiesCache.db) Deep Forensics (5.01 / 5.08)
+			try
+			{
+				List<CheckResult> actResults = ManualChecks.RunWindowsActivityHistoryCheck();
+				if (actResults != null)
+				{
+					foreach (CheckResult cr in actResults)
+					{
+						if (cr.Detected && (cr.Severity == CheckSeverity.Critical || cr.Severity == CheckSeverity.Warning))
+						{
+							evidenceList.Add(new DossierEvidenceItem
+							{
+								Index = idx++,
+								ModuleName = "Windows Activity History Forensics",
+								ArtifactName = cr.Name,
+								TargetRule = "5.01 / 5.08",
+								Severity = cr.Severity == CheckSeverity.Critical ? "CRITICAL" : "WARNING",
+								EvidenceDetails = !string.IsNullOrEmpty(cr.Evidence) ? cr.Evidence : cr.Detail,
+								Sha256OrPath = @"%LOCALAPPDATA%\ConnectedDevicesPlatform\*\ActivitiesCache.db",
+								Timestamp = DateTime.Now
+							});
+						}
+					}
+				}
+			}
+			catch { }
+
+			// Section 49: Windows Event Log Anti-Tamper & Security Audit Deep Forensics (5.08)
+			try
+			{
+				List<CheckResult> evtResults = ManualChecks.RunWindowsEventLogAntiTamperCheck();
+				if (evtResults != null)
+				{
+					foreach (CheckResult cr in evtResults)
+					{
+						if (cr.Detected && (cr.Severity == CheckSeverity.Critical || cr.Severity == CheckSeverity.Warning))
+						{
+							evidenceList.Add(new DossierEvidenceItem
+							{
+								Index = idx++,
+								ModuleName = "Windows Event Log Anti-Tamper",
+								ArtifactName = cr.Name,
+								TargetRule = "5.08",
+								Severity = cr.Severity == CheckSeverity.Critical ? "CRITICAL" : "WARNING",
+								EvidenceDetails = !string.IsNullOrEmpty(cr.Evidence) ? cr.Evidence : cr.Detail,
+								Sha256OrPath = @"%SystemRoot%\System32\Winevt\Logs\*.evtx",
+								Timestamp = DateTime.Now
+							});
+						}
+					}
+				}
+			}
+			catch { }
+
+			// Section 50: Windows Defender DetectionHistory, Quarantine, MPLog & SmartScreen Forensics (5.01/5.08)
+			try
+			{
+				List<CheckResult> defResults = ManualChecks.RunDefenderThreatHistoryCheck();
+				if (defResults != null)
+				{
+					foreach (CheckResult cr in defResults)
+					{
+						if (cr.Detected && (cr.Severity == CheckSeverity.Critical || cr.Severity == CheckSeverity.Warning))
+						{
+							evidenceList.Add(new DossierEvidenceItem
+							{
+								Index = idx++,
+								ModuleName = "Windows Defender Threat History",
+								ArtifactName = cr.Name,
+								TargetRule = "5.01 / 5.08",
+								Severity = cr.Severity == CheckSeverity.Critical ? "CRITICAL" : "WARNING",
+								EvidenceDetails = !string.IsNullOrEmpty(cr.Evidence) ? cr.Evidence : cr.Detail,
+								Sha256OrPath = @"%ProgramData%\Microsoft\Windows Defender\Scans\History\Service\DetectionHistory",
+								Timestamp = DateTime.Now
+							});
+						}
+					}
+				}
+			}
+			catch { }
+
 			// If no critical evidence found, add sample audit trail entry
 			if (evidenceList.Count == 0)
 			{
@@ -1512,10 +1863,10 @@ namespace MCCheatChecker
 				{
 					Index = 1,
 					ModuleName = "Комплексный аудит",
-					ArtifactName = "Криминалистическое сканирование 89 модулей",
+					ArtifactName = "Криминалистическое сканирование 103 модулей",
 					TargetRule = "5.01-5.08",
 					Severity = "INFO",
-					EvidenceDetails = "Файловая система, кэши Prefetch/ShimCache, память javaw.exe, диалоги ComDlg32, JVM и прокси DLL, каналы Named Pipes, следы SACP/BAM, сокрытие экрана DWM и оверлеи, история команд Minecraft, стеганография модов ZIP EOCD, хронология USB SetupAPI, аварийные логи JVM HotSpot, шейдерпаки X-Ray (GLSL discard), внедрение в память Process Hollowing, аудит AnyDesk и подмены ПК, точки MountPoints2, буфер обмена history.db, самоликвидаторы (fsutil, wevtutil, vssadmin), виртуальные машины (VM), песочницы, Stream-Proof сокрытие WDA и виртуальные мониторы, бинды options.txt, поиск сида SeedCrackerX/ChunkBase, нативная память System Informer (javaw, explorer, DcomLaunch, PcaSvc, DPS, csrss), Luyten REGEX MODS, HxD Hex DLL, BAM Not Signed Only, SystemDLC, журналы событий и реестр чисты.",
+					EvidenceDetails = "Файловая система, кэши Prefetch/ShimCache, память javaw.exe, диалоги ComDlg32, JVM и прокси DLL, каналы Named Pipes, следы SACP/BAM, сокрытие экрана DWM и оверлеи, история команд Minecraft, стеганография модов ZIP EOCD, хронология USB SetupAPI, аварийные логи JVM HotSpot, шейдерпаки X-Ray (GLSL discard), внедрение в память Process Hollowing, аудит AnyDesk и подмены ПК, точки MountPoints2, буфер обмена history.db, самоликвидаторы (fsutil, wevtutil, vssadmin), виртуальные машины (VM), песочницы, Stream-Proof сокрытие WDA и виртуальные мониторы, бинды options.txt, поиск сида SeedCrackerX/ChunkBase, нативная память System Informer (javaw, explorer, DcomLaunch, PcaSvc, DPS, csrss), Luyten REGEX MODS, HxD Hex DLL, BAM Not Signed Only, 21-слойный аудит SystemDLC (knlghtikk & derbsik34, RAM javaw, логи mixins, SafeMode USN, Telegram, RunMRU), Health Indicators (5.05), вторые/скрытые профили Windows, монитор ФС в реальном времени Live File Watcher, глубокий аудит USN Journal (откат/сброс/Event 3079), звуковые кликеры, Audio DLL и звуковые ресурсы ресурспаков, глубокая реконструкция ShellBags (удалённые папки / USB), глубокий аудит потоков NTFS ADS и Zone.Identifier, глубокий аудит поискового индекса Windows Search (Windows.edb), глубокий аудит истории PowerShell и ScriptBlock 4104, глубокий аудит кэша DNS и исходящих сокетов TCP/UDP, глубокий аудит истории активности Windows (ActivitiesCache.db), глубокий аудит журналов событий Windows и детектор Anti-Tamper (очистка 1102/104, саботаж 7036, Defender 5001/5007), аудит DetectionHistory, Quarantine и MPLog Defender, глубокий аудит архиваторов WinRAR ArcHistory, 7-Zip, сессий и автобэкапов Notepad++, проектов VS Code (Step 100 / Tool 103), журналы событий и реестр чисты.",
 					Sha256OrPath = "Verified Integrity",
 					Timestamp = DateTime.Now
 				});

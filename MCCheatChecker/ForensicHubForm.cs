@@ -429,12 +429,12 @@ namespace MCCheatChecker
 
 			allTools.Add(new ForensicToolItem
 			{
-				Name = "📋 Пошаговый чек-лист модератора ScreenShare (86 шагов)",
+				Name = "📋 Пошаговый чек-лист модератора ScreenShare (100 шагов)",
 				CategoryName = "Регламент и Улики",
 				Category = HubCategory.RulesAndEvidence,
 				Hotkey = "F2 / Ctrl+K",
 				TargetRule = "Регламент ScreenShare",
-				Description = "Интерактивный регламентированный протокол из 86 шагов с чекбоксами, таймером вызова и кнопками быстрого перехода ко всем криминалистическим утилитам.",
+				Description = "Интерактивный регламентированный протокол из 100 шагов с чекбоксами, таймером вызова и кнопками быстрого перехода ко всем криминалистическим утилитам.",
 				AccentColor = Ui.AccentGreen,
 				LaunchAction = delegate { try { new ModeratorChecklistForm(targetPlayerName, targetModeratorName).Show(this); } catch (Exception ex) { MessageBox.Show(ex.Message, "Чек-лист", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
 			});
@@ -1157,6 +1157,166 @@ namespace MCCheatChecker
 				AccentColor = Ui.AccentPurple,
 				LaunchAction = delegate { try { new LuytenHxdAndHighLevelForensicsViewerForm(targetPlayerName).Show(this); } catch (Exception ex) { MessageBox.Show(ex.Message, "Luyten / HxD / BAM / SystemDLC", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
 			});
+
+			allTools.Add(new ForensicToolItem
+			{
+				Name = "👥 Инспектор мультиаккаунтов и скрытых профилей Windows",
+				CategoryName = "Файловая система",
+				Category = HubCategory.FileSystemAndRegistry,
+				Hotkey = "Ctrl+Alt+0 / Ctrl+Alt+F10",
+				TargetRule = "5.01 / 5.05 / 5.08 (Профили Win, Скрытые учётки, WTS, Кросс-MC, MS/Xbox, Альты)",
+				Description = "Глубокий аудит учётных записей Windows: скрытые аккаунты экрана входа, вторые активные/отключённые сессии, отдельные папки MC/читов на соседних профилях, события входа и создания профилей, аккаунты MS/Xbox и альт-ники лаунчеров.",
+				AccentColor = Ui.AccentBlue,
+				LaunchAction = delegate { try { new WindowsMultiAccountAndHiddenProfileViewerForm(targetPlayerName).Show(this); } catch (Exception ex) { MessageBox.Show(ex.Message, "Мультиаккаунты и профили Windows", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
+			});
+
+			allTools.Add(new ForensicToolItem
+			{
+				Name = "👁️ Монитор ФС в реальном времени Live File Watcher",
+				CategoryName = "Регламент и Улики",
+				Category = HubCategory.RulesAndEvidence,
+				Hotkey = "Ctrl+Alt+F11",
+				TargetRule = "5.08 (Мгновенная фиксация удалений, переименований и массовой зачистки)",
+				Description = "Непрерывный мониторинг каталогов .minecraft (--gameDir), Загрузок, Рабочего стола, Temp, Prefetch и Recent во время проверки ScreenShare: перехватывает удаление .jar/.exe/.dll/.pf/.cfg и всплески массового удаления (>= 5 за 15с).",
+				AccentColor = Ui.AccentRed,
+				LaunchAction = delegate { try { new LiveFileWatcherAndAntiWipeMonitorForm(targetPlayerName).Show(this); } catch (Exception ex) { MessageBox.Show(ex.Message, "Live File Watcher", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
+			});
+
+			allTools.Add(new ForensicToolItem
+			{
+				Name = "🧬 Глубокий инспектор USN Journal, откатов и Event 3079",
+				CategoryName = "Корзина и Носители",
+				Category = HubCategory.RecycleAndStorage,
+				Hotkey = "Ctrl+Alt+F12",
+				TargetRule = "5.08 (DeviceIoControl V0/V1, Uptime vs USN ID, Event 3079, Откат/Обрезание)",
+				Description = "Низкоуровневая проверка журналов NTFS USN по всем томам: выявление сброса указателей (LowestValidUsn == NextUsn), создания после старта ОС, сжатия лимитов, событий 3079 и следов удаления журнала.",
+				AccentColor = Ui.AccentOrange,
+				LaunchAction = delegate { try { new UsnJournalDeepForensicsViewerForm(targetPlayerName).Show(this); } catch (Exception ex) { MessageBox.Show(ex.Message, "Deep USN Journal Hunter", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
+			});
+
+			allTools.Add(new ForensicToolItem
+			{
+				Name = "🎧 Инспектор звуковых автокликеров, Audio DLL и ресурспаков",
+				CategoryName = "Память и Инжекторы",
+				Category = HubCategory.MemoryAndProcesses,
+				Hotkey = "Ctrl+Shift+F1",
+				TargetRule = "5.01 / 5.04 / 5.08 (Звуковые кликеры, Микрофон, VAC, .ogg/.wav MZ/PK, Audio DLL)",
+				Description = "4-слойная звуковая форензика: процессы звуковых автокликеров и захват микрофона (ConsentStore), виртуальные аудио-кабели (VoiceMeeter/VAC), поддельные .ogg/.wav (MZ/PK/скрипты) в ресурспаках и Audio DLL в javaw.exe.",
+				AccentColor = Ui.AccentPurple,
+				LaunchAction = delegate { try { new AudioAutoclickerAndSoundForensicsViewerForm(targetPlayerName).Show(this); } catch (Exception ex) { MessageBox.Show(ex.Message, "Audio & Resourcepack Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
+			});
+			allTools.Add(new ForensicToolItem
+			{
+				Name = "🗂️ Глубокий инспектор ShellBags: удалённые папки и USB",
+				CategoryName = "Корзина и Носители",
+				Category = HubCategory.RecycleAndStorage,
+				Hotkey = "Ctrl+Shift+F2",
+				TargetRule = "5.01 / 5.02 / 5.05 (BagMRU / Bags, Удалённые чит-папки, USB/Flash, Чистка ShellBags)",
+				Description = "Реконструкция удалённых чит-папок, съёмных USB/Flash-носителей и фактов зачистки реестра по кустам BagMRU/Bags (Explorer + Wow6432Node), меткам времени и NodeSlot.",
+				AccentColor = Ui.AccentPurple,
+				LaunchAction = delegate { try { new ShellBagsDeepForensicsViewerForm(targetPlayerName).Show(this); } catch (Exception ex) { MessageBox.Show(ex.Message, "ShellBags Deep Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
+			});
+			allTools.Add(new ForensicToolItem
+			{
+				Name = "📎 Глубокий инспектор NTFS ADS и Zone.Identifier",
+				CategoryName = "Файловая система",
+				Category = HubCategory.FileSystemAndRegistry,
+				Hotkey = "Ctrl+Shift+F3",
+				TargetRule = "5.01 / 5.08 (Zone.Identifier HostUrl, Скрытые MZ/PK потоки, ADS > 64KB)",
+				Description = "Нативный аудит FindFirstStreamW/CreateFileW: проверка HostUrl/ReferrerUrl в Zone.Identifier на чит-сайты, скрытых исполняемых потоков MZ/PK/EXE и аномальных ADS > 64 КБ.",
+				AccentColor = Ui.AccentTeal,
+				LaunchAction = delegate { try { new NtfsAlternateDataStreamsDeepViewerForm(targetPlayerName).Show(this); } catch (Exception ex) { MessageBox.Show(ex.Message, "NTFS ADS Deep Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
+			});
+			allTools.Add(new ForensicToolItem
+			{
+				Name = "🔎 Глубокий инспектор Windows Search (Windows.edb)",
+				CategoryName = "Файловая система",
+				Category = HubCategory.FileSystemAndRegistry,
+				Hotkey = "Ctrl+Shift+F4",
+				TargetRule = "5.01 / 5.08 (SYSTEMINDEX, Удалённые читы, WSearch, Очистка Windows.edb)",
+				Description = "Глубокий запрос SYSTEMINDEX (Search.CollatorDSO): поиск удалённых и активных читов в индексе Windows Search, аудит базы Windows.edb/Windows.db и статуса службы WSearch.",
+				AccentColor = Ui.AccentTeal,
+				LaunchAction = delegate { try { new WindowsSearchIndexDeepViewerForm(targetPlayerName).Show(this); } catch (Exception ex) { MessageBox.Show(ex.Message, "Windows Search Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
+			});
+			allTools.Add(new ForensicToolItem
+			{
+				Name = "🐚 Глубокий инспектор истории PowerShell и ScriptBlock 4104",
+				CategoryName = "Регламент и Улики",
+				Category = HubCategory.RulesAndEvidence,
+				Hotkey = "Ctrl+Shift+F5",
+				TargetRule = "5.01 / 5.08 (ConsoleHost_history, Event 4104/400, Декодер Base64, Очистка)",
+				Description = "Комплексный аудит PSReadLine ConsoleHost_history.txt и событий 4104/400/600: выявление обнуления истории, декодирование -EncodedCommand Base64 и поиск команд очистки/загрузки читов.",
+				AccentColor = Ui.AccentRed,
+				LaunchAction = delegate { try { new PowerShellHistoryAndScriptBlockViewerForm(targetPlayerName).Show(this); } catch (Exception ex) { MessageBox.Show(ex.Message, "PowerShell History Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
+			});
+			allTools.Add(new ForensicToolItem
+			{
+				Name = "🌐 Глубокий инспектор кэша DNS и исходящих сокетов",
+				CategoryName = "Сеть и Загрузки",
+				Category = HubCategory.NetworkAndDownloads,
+				Hotkey = "Ctrl+Shift+F6",
+				TargetRule = "5.01 / 5.08 (DnsGetCacheDataTable, flushdns, GetExtendedTcpTable, Hosts)",
+				Description = "Нативная сетевая форензика (dnsapi.dll + iphlpapi.dll): аудит кэша DNS на чит-домены, детект очистки кэша (flushdns), корреляция TCP/UDP сокетов с PID и проверка файла hosts.",
+				AccentColor = Ui.AccentTeal,
+				LaunchAction = delegate { try { new DnsCacheAndNetworkSocketViewerForm(targetPlayerName).Show(this); } catch (Exception ex) { MessageBox.Show(ex.Message, "DNS & Socket Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
+			});
+			allTools.Add(new ForensicToolItem
+			{
+				Name = "🕒 Глубокий инспектор Activity History (ActivitiesCache.db)",
+				CategoryName = "Файловая система",
+				Category = HubCategory.FileSystemAndRegistry,
+				Hotkey = "Ctrl+Shift+F7",
+				TargetRule = "5.01 / 5.08 (SQLite B-tree/WAL, Удалённые читы, Очистка БД, Политики)",
+				Description = "Нативный zero-dependency парсер ActivitiesCache.db / WAL (ConnectedDevicesPlatform): выявление удалённых читов, заголовков окон, обнуления БД и политик отключения.",
+				AccentColor = Ui.AccentTeal,
+				LaunchAction = delegate { try { new WindowsActivityHistoryViewerForm(targetPlayerName).Show(this); } catch (Exception ex) { MessageBox.Show(ex.Message, "Activity History Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
+			});
+			allTools.Add(new ForensicToolItem
+			{
+				Name = "🛡️ Глубокий аудит журналов событий Windows и детектор Anti-Tamper",
+				CategoryName = "Регламент и Улики",
+				Category = HubCategory.RulesAndEvidence,
+				Hotkey = "Ctrl+Shift+F8",
+				TargetRule = "5.08 (Очистка логов 1102/104, Саботаж служб 7036/7040, Отключение Defender 5001/5007, Сдвиг времени 4616)",
+				Description = "Глубокий криминалистический аудит Security, System и Defender журналов: выявление очистки журналов (Event 1102/104), остановки служб PcaSvc/DPS/SysMain, исключений и саботажа Defender, сдвигов системных часов и очистки USN (Event 3079).",
+				AccentColor = Ui.AccentRed,
+				LaunchAction = delegate { try { new WindowsEventLogAntiTamperViewerForm(targetPlayerName).Show(this); } catch (Exception ex) { MessageBox.Show(ex.Message, "Event Log Anti-Tamper Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
+			});
+
+			allTools.Add(new ForensicToolItem
+			{
+				Name = "🦠 История угроз Windows Defender, карантин и SmartScreen",
+				CategoryName = "Регламент и Улики",
+				Category = HubCategory.RulesAndEvidence,
+				Hotkey = "Ctrl+Shift+F9",
+				TargetRule = "5.01 / 5.08 (DetectionHistory, Quarantine, MPLog, WMI ThreatDetection, SmartScreen)",
+				Description = "Глубокий бинарный карвинг DetectionHistory, анализ MPLog-*.log, WMI MSFT_MpThreatDetection и аудит SmartScreen на следы удалённых читов и инжекторов.",
+				AccentColor = Ui.AccentRed,
+				LaunchAction = delegate { try { new DefenderThreatHistoryViewerForm(targetPlayerName).Show(this); } catch (Exception ex) { MessageBox.Show(ex.Message, "Defender Threat History Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
+			});
+			allTools.Add(new ForensicToolItem
+			{
+				Name = "🧬 Глубокий специализированный инспектор SystemDLC (21 слой / knlghtikk & derbsik34)",
+				CategoryName = "Память и Инжекторы",
+				Category = HubCategory.MemoryAndProcesses,
+				Hotkey = "Ctrl+Shift+F10",
+				TargetRule = "5.01 / 5.08 (21 слой, RAM javaw, логи mixins, SafeMode USN, Telegram, RunMRU)",
+				Description = "Специализированный глубокий детект чита SystemDLC и режима SafeMode по гайдам knlghtikk & derbsik34: анализ mixins в логах Minecraft, краш-дампы, память javaw.exe, загрузки Telegram, RunMRU, ресурспаки и удаление в USN Journal.",
+				AccentColor = Ui.AccentPurple,
+				LaunchAction = delegate { try { new SystemDlcDeepForensicsViewerForm(targetPlayerName).Show(this); } catch (Exception ex) { MessageBox.Show(ex.Message, "SystemDLC Deep Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
+			});
+
+			allTools.Add(new ForensicToolItem
+			{
+				Name = "📦 Инспектор архиваторов WinRAR, 7-Zip и редакторов кода (Step 100)",
+				CategoryName = "Файловая система и Реестр",
+				Category = HubCategory.FileSystemAndRegistry,
+				Hotkey = "Ctrl+Shift+F11",
+				TargetRule = "5.01 / 5.04 / 5.08 (WinRAR ArcHistory, 7-Zip, Notepad++, VS Code)",
+				Description = "Аудит истории распаковки архиваторов WinRAR ArcHistory/ExtrPath, 7-Zip FM/Compression, сессий и бэкапов Notepad++, проектов VS Code workspaceStorage и обнаружение удаленного софта (SafeMode/5.04).",
+				AccentColor = Ui.AccentOrange,
+				LaunchAction = delegate { try { new ArchiverAndEditorForensicsViewerForm(targetPlayerName).Show(this); } catch (Exception ex) { MessageBox.Show(ex.Message, "Archiver & Editor Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } }
+			});
 		}
 
 		private void InitializeComponent()
@@ -1218,7 +1378,7 @@ namespace MCCheatChecker
 			headerPanel.Controls.Add(lblHeaderTitle);
 
 			lblHeaderSubtitle = new Label();
-			lblHeaderSubtitle.Text = "Быстрый запуск, моментальный поиск по 89 криминалистическим анализаторам артефактов и протокол проверки.";
+			lblHeaderSubtitle.Text = "Быстрый запуск, моментальный поиск по 103 криминалистическим анализаторам артефактов и протокол проверки.";
 			lblHeaderSubtitle.Font = Ui.FontBody(9f, false);
 			lblHeaderSubtitle.ForeColor = Ui.TextSecondary;
 			lblHeaderSubtitle.Location = new Point(18, 42);

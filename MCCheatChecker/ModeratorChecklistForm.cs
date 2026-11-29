@@ -1765,6 +1765,286 @@ namespace MCCheatChecker
 					}
 				}
 			});
+
+			steps.Add(new CheckStep
+			{
+				Number = 87,
+				Title = "Аудит мультиаккаунтов, скрытых профилей Windows и Health Indicators (5.01 / 5.05 / 5.08)",
+				Description = "Глубокая проверка ОС на вторые/скрытые учётные записи Windows (SpecialAccounts, 4720/4722/4624), параллельные сессии (WTS), отдельные папки MC/читов на других профилях, аккаунты MS/Xbox и альт-ники лаунчеров, а также контроль Health Indicator модов (5.05).",
+				ActionButtonText = "👥 Профили Windows / Альт-акки (Ctrl+Alt+0)",
+				ActionCallback = delegate
+				{
+					try
+					{
+						WindowsMultiAccountAndHiddenProfileViewerForm maForm = new WindowsMultiAccountAndHiddenProfileViewerForm(targetPlayerName);
+						maForm.Show(this);
+					}
+					catch (Exception ex)
+					{
+						MessageBox.Show(ex.Message, "Мультиаккаунты и профили Windows", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					}
+				}
+			});
+
+			steps.Add(new CheckStep
+			{
+				Number = 88,
+				Title = "Монитор ФС в реальном времени Live File Watcher (5.08)",
+				Description = "Наблюдение за файловой системой во время проверки ScreenShare: мгновенная фиксация удаления или переименования .jar/.exe/.dll/.pf/.cfg и тревога массовой зачистки (5.08).",
+				ActionButtonText = "👁️ Live File Watcher (Ctrl+Alt+F11)",
+				ActionCallback = delegate
+				{
+					try
+					{
+						LiveFileWatcherAndAntiWipeMonitorForm lwForm = new LiveFileWatcherAndAntiWipeMonitorForm(targetPlayerName);
+						lwForm.Show(this);
+					}
+					catch (Exception ex)
+					{
+						MessageBox.Show(ex.Message, "Live File Watcher", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					}
+				}
+			});
+
+			steps.Add(new CheckStep
+			{
+				Number = 89,
+				Title = "Глубокий инспектор USN Journal, откатов и Event 3079 (5.08)",
+				Description = "Анализ NTFS USN Journal (DeviceIoControl V0/V1), корреляция Uptime ОС vs возраста USN, поиск обрезания лимитов, сбросов и событий 3079.",
+				ActionButtonText = "🧬 USN Deep Hunter (Ctrl+Alt+F12)",
+				ActionCallback = delegate
+				{
+					try
+					{
+						UsnJournalDeepForensicsViewerForm usnForm = new UsnJournalDeepForensicsViewerForm(targetPlayerName);
+						usnForm.Show(this);
+					}
+					catch (Exception ex)
+					{
+						MessageBox.Show(ex.Message, "Deep USN Journal Hunter", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					}
+				}
+			});
+
+			steps.Add(new CheckStep
+			{
+				Number = 90,
+				Title = "Инспектор звуковых автокликеров, Audio DLL и ресурспаков (5.01 / 5.04 / 5.08)",
+				Description = "Анализ звуковых кликеров, активного захвата микрофона, виртуальных аудио-кабелей, поддельных .ogg/.wav (MZ/PK/скрипты) в ресурспаках и Audio DLL в javaw.exe.",
+				ActionButtonText = "🎧 Audio & Resourcepacks (Ctrl+Shift+F1)",
+				ActionCallback = delegate
+				{
+					try
+					{
+						AudioAutoclickerAndSoundForensicsViewerForm auForm = new AudioAutoclickerAndSoundForensicsViewerForm(targetPlayerName);
+						auForm.Show(this);
+					}
+					catch (Exception ex)
+					{
+						MessageBox.Show(ex.Message, "Audio & Resourcepack Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					}
+				}
+			});
+
+			steps.Add(new CheckStep
+			{
+				Number = 91,
+				Title = "Глубокий инспектор ShellBags: удалённые папки и USB (5.08)",
+				Description = "Бинарная реконструкция удалённых с диска чит-папок и USB-носителей из реестра BagMRU (SHITEMID/PIDL, 0xBEEF0004), а также выявление очистки ShellBags.",
+				ActionButtonText = "🗂️ ShellBags Deep Hunter (Ctrl+Shift+F2)",
+				ActionCallback = delegate
+				{
+					try
+					{
+						ShellBagsDeepForensicsViewerForm sbForm = new ShellBagsDeepForensicsViewerForm(targetPlayerName);
+						sbForm.Show(this);
+					}
+					catch (Exception ex)
+					{
+						MessageBox.Show(ex.Message, "ShellBags Deep Hunter", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					}
+				}
+			});
+
+			steps.Add(new CheckStep
+			{
+				Number = 92,
+				Title = "Глубокий инспектор NTFS ADS и Zone.Identifier (5.01 / 5.08)",
+				Description = "Проверка HostUrl/ReferrerUrl в потоках Zone.Identifier на чит-ресурсы, поиск скрытых исполняемых потоков MZ/PK/EXE и аномальных ADS > 64 КБ.",
+				ActionButtonText = "📎 NTFS ADS Deep Hunter (Ctrl+Shift+F3)",
+				ActionCallback = delegate
+				{
+					try
+					{
+						NtfsAlternateDataStreamsDeepViewerForm adsDeepForm = new NtfsAlternateDataStreamsDeepViewerForm(targetPlayerName);
+						adsDeepForm.Show(this);
+					}
+					catch (Exception ex)
+					{
+						MessageBox.Show(ex.Message, "NTFS ADS Deep Hunter", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					}
+				}
+			});
+
+			steps.Add(new CheckStep
+			{
+				Number = 93,
+				Title = "Глубокий инспектор Windows Search (Windows.edb) (5.01 / 5.08)",
+				Description = "Запрос индекса SYSTEMINDEX (Search.CollatorDSO), выявление удалённых с диска читов и аудит очистки Windows.edb / отключения службы WSearch.",
+				ActionButtonText = "🔎 Windows Search Hunter (Ctrl+Shift+F4)",
+				ActionCallback = delegate
+				{
+					try
+					{
+						WindowsSearchIndexDeepViewerForm wsForm = new WindowsSearchIndexDeepViewerForm(targetPlayerName);
+						wsForm.Show(this);
+					}
+					catch (Exception ex)
+					{
+						MessageBox.Show(ex.Message, "Windows Search Hunter", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					}
+				}
+			});
+
+			steps.Add(new CheckStep
+			{
+				Number = 94,
+				Title = "Форензика истории PowerShell и логов ScriptBlock (5.01 / 5.08)",
+				Description = "Аудит ConsoleHost_history.txt, событий 4104/400/600, декодирование -EncodedCommand/Base64 и выявление обнуления истории или команд зачистки.",
+				ActionButtonText = "🐚 PowerShell History Hunter (Ctrl+Shift+F5)",
+				ActionCallback = delegate
+				{
+					try
+					{
+						PowerShellHistoryAndScriptBlockViewerForm psForm = new PowerShellHistoryAndScriptBlockViewerForm(targetPlayerName);
+						psForm.Show(this);
+					}
+					catch (Exception ex)
+					{
+						MessageBox.Show(ex.Message, "PowerShell History Hunter", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					}
+				}
+			});
+
+			steps.Add(new CheckStep
+			{
+				Number = 95,
+				Title = "Форензика кэша DNS и исходящих сетевых сокетов (5.01 / 5.08)",
+				Description = "Аудит кэша DNS (dnsapi.dll), выявление очистки кэша (flushdns), корреляция активных TCP/UDP сокетов с PID и проверка подмены hosts.",
+				ActionButtonText = "🌐 DNS & Socket Hunter (Ctrl+Shift+F6)",
+				ActionCallback = delegate
+				{
+					try
+					{
+						DnsCacheAndNetworkSocketViewerForm dnsSockForm = new DnsCacheAndNetworkSocketViewerForm(targetPlayerName);
+						dnsSockForm.Show(this);
+					}
+					catch (Exception ex)
+					{
+						MessageBox.Show(ex.Message, "DNS & Socket Hunter", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					}
+				}
+			});
+
+			steps.Add(new CheckStep
+			{
+				Number = 96,
+				Title = "Форензика Activity History (ActivitiesCache.db) (5.01 / 5.08)",
+				Description = "Разбор ConnectedDevicesPlatform\\ActivitiesCache.db и журнала WAL, поиск удалённых читов, заголовков окон и обнуления базы активности.",
+				ActionButtonText = "🕒 Activity History Hunter (Ctrl+Shift+F7)",
+				ActionCallback = delegate
+				{
+					try
+					{
+						WindowsActivityHistoryViewerForm actForm = new WindowsActivityHistoryViewerForm(targetPlayerName);
+						actForm.Show(this);
+					}
+					catch (Exception ex)
+					{
+						MessageBox.Show(ex.Message, "Activity History Hunter", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					}
+				}
+			});
+
+			steps.Add(new CheckStep
+			{
+				Number = 97,
+				Title = "Аудит саботажа журналов событий Windows и Anti-Tamper (5.08)",
+				Description = "Аудит Security, System и Defender журналов: выявление очистки логов (Event 1102/104), саботажа служб (7036), отключения Defender (5001/5007) и сдвига времени (4616).",
+				ActionButtonText = "🛡️ Event Log Anti-Tamper (Ctrl+Shift+F8)",
+				ActionCallback = delegate
+				{
+					try
+					{
+						WindowsEventLogAntiTamperViewerForm evtForm = new WindowsEventLogAntiTamperViewerForm(targetPlayerName);
+						evtForm.Show(this);
+					}
+					catch (Exception ex)
+					{
+						MessageBox.Show(ex.Message, "Event Log Anti-Tamper", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					}
+				}
+			});
+
+			steps.Add(new CheckStep
+			{
+				Number = 98,
+				Title = "История угроз Windows Defender, карантин и SmartScreen (5.01/5.08)",
+				Description = "Глубокий аудит DetectionHistory, Quarantine, MPLog-*.log, WMI Defender и настроек SmartScreen на срабатывания по читам и инжекторам.",
+				ActionButtonText = "🦠 Defender Threat History (Ctrl+Shift+F9)",
+				ActionCallback = delegate
+				{
+					try
+					{
+						DefenderThreatHistoryViewerForm defForm = new DefenderThreatHistoryViewerForm(targetPlayerName);
+						defForm.Show(this);
+					}
+					catch (Exception ex)
+					{
+						MessageBox.Show(ex.Message, "Defender Threat History", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					}
+				}
+			});
+
+			steps.Add(new CheckStep
+			{
+				Number = 99,
+				Title = "Глубокая форензика SystemDLC (21 слой / knlghtikk & derbsik34) (5.01 / 5.08)",
+				Description = "Специализированный аудит SystemDLC и режима SafeMode: mixins в логах Minecraft, краш-дампы, память javaw, загрузки Telegram, RunMRU, ресурспаки и удаление в USN Journal.",
+				ActionButtonText = "🧬 SystemDLC Hunter (Ctrl+Shift+F10)",
+				ActionCallback = delegate
+				{
+					try
+					{
+						SystemDlcDeepForensicsViewerForm dlcForm = new SystemDlcDeepForensicsViewerForm(targetPlayerName);
+						dlcForm.Show(this);
+					}
+					catch (Exception ex)
+					{
+						MessageBox.Show(ex.Message, "SystemDLC Deep Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					}
+				}
+			});
+
+			steps.Add(new CheckStep
+			{
+				Number = 100,
+				Title = "Аудит архиваторов WinRAR, 7-Zip и редакторов кода Notepad++, VS Code (5.01 / 5.04 / 5.08)",
+				Description = "Комплексный анализ распаковки чит-архивов WinRAR ArcHistory/ExtrPath, 7-Zip, сессий и автобэкапов Notepad++, проектов VS Code и обнаружение сокрытия/удаления софта перед SS.",
+				ActionButtonText = "📦 Архиваторы и IDE (Ctrl+Shift+F11)",
+				ActionCallback = delegate
+				{
+					try
+					{
+						ArchiverAndEditorForensicsViewerForm arcForm = new ArchiverAndEditorForensicsViewerForm(targetPlayerName);
+						arcForm.Show(this);
+					}
+					catch (Exception ex)
+					{
+						MessageBox.Show(ex.Message, "Archiver & Editor Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					}
+				}
+			});
 		}
 
 		private void InitializeComponent()

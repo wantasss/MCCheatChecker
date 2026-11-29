@@ -1,28 +1,41 @@
-# MCCheatChecker — Community Edition
+# MCCheatChecker — Community Edition (v1.0.4)
 
-Открытая утилита криминалистического анализа и проверки клиентов Minecraft (ScreenShare) для администраторов и модераторов игровых серверов.
+Открытая утилита криминалистического анализа и проверки клиентов Minecraft (ScreenShare) для администраторов и модераторов игровых серверов (строгий регламент CPVP Atlantis 5.01–5.08).
+
+## Новое в версии 1.0.4
+* **15-уровневый поиск SystemDLC / SystemClient:**
+  * Сигнатурный анализ конфигов и модулей (`system.cfg`, `safemod.cfg`, `delroot`).
+  * Рекурсивный поиск внутри `.zip` и `.jar` архивов.
+  * Детекция поддельных модов (`sodium-fabric-*.jar` / `lithium-*.jar` с внедрёнными DLL или без официальных пакетов CaffeineMC).
+  * Динамический аудит `--gameDir` и проверка сетевых артефактов `systemdlc.com`.
+* **Детекция индикаторов здоровья и сердец (Правило 5.05):**
+  * Запрет индикации HP над головами игроков и в сторонних HUD (`ToroHealth`, `Neat`, `DamageIndicators`, `HealthBar`, `TotemCounter`, `PopCounter`, `TargetHUD`).
+  * Белый список честной игры: `AppleSkin` (индикация сытости игрока) и сертифицированные миникарты (Xaero, JourneyMap, VoxelMap).
+* **Криминалистика учетных записей Windows и скрытых профилей (Tool 90 · `Ctrl+Alt+F10`):**
+  * Поиск скрытых учетных записей Windows (`SpecialAccounts\UserList = 0`).
+  * Аудит параллельных активных и отключенных сеансов (`Win32_LogonSession`).
+  * Кросс-профильный аудит папок `C:\Users\*` на следы читов и мультиаккаунтов лаунчеров.
+* **Feature 42: Live File Watcher & Anti-Wipe Monitor (Tool 91 · `Ctrl+Alt+F11`):**
+  * Непрерывное отслеживание изменений файловой системы в реальном времени (`FileSystemWatcher`) во время SS.
+  * Мгновенный алерт по **Правилу 5.08 (Отказ / Сокрытие / Очистка)** при массовом удалении файлов (>= 5 удалений за 15 секунд) или удалении/переименовании `.jar`, `.exe`, `.dll`, `.pf`, `.cfg`.
+* **System Informer / Process Hacker 2 и High-Level Forensics (Tools 88–89):**
+  * Автоматический разбор памяти `javaw.exe`, `explorer.exe`, `DcomLaunch`, `PcaSvc`, `DPS`, `csrss.exe`.
+  * Детекция по REGEX MODS с правилом 1 совпадения и белым списком Atlantis CPVP (6 разрешенных модов).
+* **91 криминалистический инструмент** в Forensic Hub (`Ctrl+H`).
+* **88 шагов чеклиста модератора** (`Ctrl+Alt+C`).
+* **40 разделов экспертного досье** (`Ctrl+Alt+D`).
+* **999 автоматических тестов** при нуле ложных срабатываний на чистой системе (`🟢 ЧИСТО`).
 
 ## Особенности
-* **Чистый код:** 0 ошибок компиляции под .NET Framework 4.8.
-* **Автономность:** мгновенный запуск без сторонних серверов и сбора данных.
-* **Приватность (Zero Disk Footprint):** анализ выполняется в оперативной памяти, не оставляет логов и следов.
-* **Поддержка High-DPI (Windows 10/11):** корректное отображение на любых мониторах.
-* **Поддержка популярных лаунчеров:** .minecraft, Modrinth, Prism Launcher, MultiMC, ATLauncher, Lunar, Feather, Badlion, TLauncher.
-* **Актуальная база проверок:** распознавание чит-клиентов и запрещенных модов (5.01–5.08).
-* **Анализ запущенных процессов:** сканирование памяти `javaw.exe` и `java.exe`.
-
-## Структура проекта
-* `MCCheatChecker/Program.cs` — точка входа в приложение.
-* `MCCheatChecker/MainForm.cs` — главное окно интерфейса и результаты проверки.
-* `MCCheatChecker/CheatDetector.cs` — ядро автоматических тестов и форензики.
-* `MCCheatChecker/ManualChecks.cs` — криминалистика реестра, USN Journal, Prefetch, BAM.
-* `MCCheatChecker/CheatDatabases.cs` — базы сигнатур читов и белые списки.
-* `MCCheatChecker/RuleBook.cs` — официальные пункты правил серверов (5.01–5.08).
-* `MCCheatChecker/ProcessMemoryScanner.cs` — инспекция запущенных процессов игры.
+* **Чистый код:** 0 ошибок компиляции под .NET Framework 4.8 / C# 5.0.
+* **Автономность:** 0 автозапусков сторонних утилит, мгновенный старт.
+* **Приватность (Zero Disk Footprint):** анализ выполняется в памяти, не оставляет следов.
+* **Поддержка High-DPI и двух мониторов:** исключены ложные детекты на оверлеи Discord, OBS, AnyDesk.
+* **Поддержка лаунчеров:** .minecraft, Modrinth, Prism Launcher, MultiMC, ATLauncher, Lunar, Feather, Badlion, TLauncher.
 
 ## Сборка
 Запустите `build.bat` из корня проекта. Сборка выполняется через стандартный `csc.exe` (входит в состав Windows).
-Готовый бинарник будет скомпилирован в `MCCheatChecker\bin\MCCheatChecker.exe`.
+Готовый бинарник компилируется в `MCCheatChecker\bin\MCCheatChecker.exe` и развертывается на Рабочий стол.
 
 ## Лицензия
 Распространяется по лицензии [MIT](LICENSE). Подробнее об использовании читайте в [DISCLAIMER.md](DISCLAIMER.md).

@@ -88,7 +88,7 @@ namespace MCCheatChecker
 			"flauncher", "exloader", "vegaline", "koid", "journaltrace", "usnjrnl", "dmc", "mango",
 			"interception", "kmbox", "vjoy",
 			"thunderhack", "slinky", "seedcracker", "seedcrackerx", "dreamclient", "rockstarclient", "avalone", "kion", "xorek",
-			"raven", "ravenb4", "ravenbplus", "abyss", "whiterabbit", "flint", "catlavan", "cellent", "bape", "whiteout", "itami", "coffeeclient", "pandora", "archware", "exhibition", "cattyn", "spirthack", "memesense", "neverlose", "systemdlc", "sysdlc"
+			"raven", "ravenb4", "ravenbplus", "abyss", "whiterabbit", "flint", "catlavan", "cellent", "bape", "whiteout", "itami", "coffeeclient", "pandora", "archware", "exhibition", "cattyn", "spirthack", "memesense", "neverlose", "systemdlc", "systemdlc.com", "systemclient", "sysdlc", "delroot"
 		};
 
 		private static readonly string[] RamCheatSignatures = new string[]
@@ -127,7 +127,7 @@ namespace MCCheatChecker
 			"sfxcmd", "Az85'", "71L;", ";(Ljava/lang/Class<*>;Ljava/lang/String;Ljava/lang/Object;)V",
 			"VAPE4DLL", "InvisibleHitbox", "hLit/unimi/dsi/fastutil/objects/Object2DoubleMap;>;",
 			"Allatori",
-			"fun.systemdlc", "ru.systemdlc", "system.dlc", "systemdlc", "sysdlc"
+			"fun.systemdlc", "ru.systemdlc", "systemdlc.com", "systemdlc.fun", "systemdlc.ru", "system.dlc", "systemclient", "delroot", "systemdlc", "sysdlc"
 		};
 
 		public const string ProcessHackerCheatRegex = @"(H\(q=Zf@wDLF\?/d\?D&|x/fC5K<;i/f6I\-w\[|SMe;8#xj0s<\+pyE&bEZ|cR_A\^yvDVSXDYPQp\]|cortex|r\|\~\}Xnpo\>\]_\^'@BA|WYX\-gih\>rssK\{\|\|\[|net\/minecraft\/client\/renderer\/RenderState\$\$Lambda\+0x000001e7d29d9930|7ba\{vsdkvhd\}o\}w|Hba\{vsdkvhduy\{q|Fba\{vsdkvhdpxhz|Aba\{vsdkvhdnxhv|x\/mo\/c|Self Destruct|stubborn\.website|cortex|chs\/Main|chs\/Profiler|net\.minecraftforge\.ASMEventHandler\.31\.wait\(long, int\)|magicthein|radioegor146|BaoBab:|b\/time|chs\/90|by\.kayn|ZDCoder|dreampool|TriggerBOT|forge\.commons\.|sjuuOiqotmus|<!\+CJR|7ba{vsdkvhd}o}w|Hba{vsdkvhduy{q|b7""c8#b9#Z5|SUvDFa/1V%'L|WZ7pY5iK'SE)";
@@ -420,6 +420,7 @@ namespace MCCheatChecker
 					sigLower == "ponos" || sigLower == "desync" || sigLower == "swaper" ||
 					sigLower == "xray" || sigLower == "scaffold" || sigLower == "trajectories" ||
 					sigLower == "systemdlc" || sigLower == "sysdlc" ||
+					sigLower == "systemclient" || sigLower == "delroot" ||
 					sigLower == "71l;" || sigLower == "az85'" || sigLower == "<-8dd" ||
 					sigLower == ":79q" || sigLower == "#hit" || sigLower == "#thv" ||
 					sigLower == ".]+5+]5" || sigLower == "5+]5]]q" ||
@@ -917,7 +918,7 @@ namespace MCCheatChecker
 					"wexside", "deadcode", "richpremium", "delta", "flint", "rockstar", "boberware", "wild",
 					"celka", "akrien", "excellent", "fluger", "vegaline", "archware", "exloader", "cattyn",
 					"spirthack", "memesense", "itami", "bape", "whiteout", "raven", "coffee", "exhibition",
-					"systemdlc", "sysdlc"
+					"systemdlc", "systemclient", "delroot", "sysdlc"
 				};
 
 				foreach (ProcessModule module in p.Modules)

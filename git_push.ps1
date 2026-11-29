@@ -1,0 +1,2 @@
+& 'C:\Users\Wanta\AppData\Local\GitHubDesktop\app-3.7.0\resources\app\git\cmd\git.exe' -C 'C:\Users\Wanta\Documents\GitHub\MCCheatChecker2' commit -m "v.1.0.4: 15-layer SystemDLC, Health Indicators 5.05, Windows Multi-Account & Feature 42 Live File Watcher"
+& 'C:\Users\Wanta\AppData\Local\GitHubDesktop\app-3.7.0\resources\app\git\cmd\git.exe' -C 'C:\Users\Wanta\Documents\GitHub\MCCheatChecker2' push origin main

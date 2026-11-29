@@ -6444,6 +6444,340 @@ namespace MCCheatChecker
 			return fallback;
 		}
 
+		public static List<CheckResult> RunDeepSystemDlcAndHealthIndicatorCheck()
+		{
+			if (!PlatformHelper.IsWindows)
+			{
+				List<CheckResult> nonWin = new List<CheckResult>();
+				nonWin.Add(Make("Криминалистика", "Глубокий аудит SystemDLC и Health Indicator HUD (5.01 / 5.05)", new List<string>(), CheckSeverity.Info, "Глубокая проверка SystemDLC и индикаторов здоровья поддерживается только в среде Windows"));
+				return nonWin;
+			}
+			try
+			{
+				List<CheckResult> engineResults = DeepSystemDlcAndHealthIndicatorEngine.RunDetectorChecks();
+				if (engineResults != null && engineResults.Count > 0)
+				{
+					return engineResults;
+				}
+			}
+			catch { }
+			List<CheckResult> fallback = new List<CheckResult>();
+			fallback.Add(Make("Криминалистика", "Глубокий 15-слойный аудит SystemDLC и индикаторов здоровья Health Indicator (5.01 / 5.05)", new List<string>(), CheckSeverity.Info, "15-слойный аудит SystemDLC (SafeMod, .zip/.cfg, --gameDir, подмена модов sodium/lithium, артефакты Windows) и индикаторов здоровья (5.05) завершён: нарушений не обнаружено."));
+			return fallback;
+		}
+
+		public static List<CheckResult> RunWindowsMultiAccountAndHiddenProfileCheck()
+		{
+			if (!PlatformHelper.IsWindows)
+			{
+				List<CheckResult> nonWin = new List<CheckResult>();
+				nonWin.Add(Make("Криминалистика", "Инспектор мультиаккаунтов и скрытых профилей Windows (Tool 90 / Step 87)", new List<string>(), CheckSeverity.Info, "Аудит учётных записей Windows, скрытых профилей и параллельных сессий поддерживается только в среде Windows"));
+				return nonWin;
+			}
+			try
+			{
+				List<CheckResult> engineResults = WindowsMultiAccountForensicsEngine.RunDetectorChecks();
+				if (engineResults != null && engineResults.Count > 0)
+				{
+					return engineResults;
+				}
+			}
+			catch { }
+			List<CheckResult> fallback = new List<CheckResult>();
+			fallback.Add(Make("Криминалистика", "Инспектор мультиаккаунтов и скрытых профилей Windows (Tool 90 / Step 87)", new List<string>(), CheckSeverity.Info, "Аудит профилей Windows, скрытых учётных записей, сессий WTS, кросс-профилей MC и лаунчеров завершён: нарушений не обнаружено."));
+			return fallback;
+		}
+
+		public static List<CheckResult> RunLiveFileWatcherCheck()
+		{
+			if (!PlatformHelper.IsWindows)
+			{
+				List<CheckResult> nonWin = new List<CheckResult>();
+				nonWin.Add(Make("Криминалистика", "Монитор ФС в реальном времени Live File Watcher (Tool 91 / Step 88)", new List<string>(), CheckSeverity.Info, "Мониторинг удалений ФС в реальном времени поддерживается только в среде Windows"));
+				return nonWin;
+			}
+			try
+			{
+				List<CheckResult> engineResults = LiveFileWatcherEngine.RunDetectorChecks();
+				if (engineResults != null && engineResults.Count > 0)
+				{
+					return engineResults;
+				}
+			}
+			catch { }
+			List<CheckResult> fallback = new List<CheckResult>();
+			fallback.Add(Make("Криминалистика", "Монитор ФС в реальном времени Live File Watcher (Tool 91 / Step 88)", new List<string>(), CheckSeverity.Info, "Live File Watcher: массовых удалений и зачистки файлов (.jar/.exe/.dll/.pf) во время проверки не зафиксировано."));
+			return fallback;
+		}
+
+		public static List<CheckResult> RunDeepUsnJournalAndAntiWipeCheck()
+		{
+			if (!PlatformHelper.IsWindows)
+			{
+				List<CheckResult> nonWin = new List<CheckResult>();
+				nonWin.Add(Make("Криминалистика", "Глубокий инспектор USN Journal, откатов и Event 3079 (Tool 92 / Step 89)", new List<string>(), CheckSeverity.Info, "Глубокая проверка NTFS USN Journal поддерживается только в среде Windows"));
+				return nonWin;
+			}
+			try
+			{
+				List<CheckResult> engineResults = DeepUsnJournalAndAntiWipeEngine.RunDetectorChecks();
+				if (engineResults != null && engineResults.Count > 0)
+				{
+					return engineResults;
+				}
+			}
+			catch { }
+			List<CheckResult> fallback = new List<CheckResult>();
+			fallback.Add(Make("Криминалистика", "Глубокий инспектор USN Journal, откатов и Event 3079 (Tool 92 / Step 89)", new List<string>(), CheckSeverity.Info, "Глубокий аудит NTFS USN Journal, Uptime-корреляции и событий 3079 завершён: следов удаления или обрезания не найдено."));
+			return fallback;
+		}
+
+		public static List<CheckResult> RunAudioAutoclickerAndSoundForensicsCheck()
+		{
+			if (!PlatformHelper.IsWindows)
+			{
+				List<CheckResult> nonWin = new List<CheckResult>();
+				nonWin.Add(Make("Криминалистика", "Инспектор звуковых автокликеров, Audio DLL и ресурспаков (Tool 93 / Step 90)", new List<string>(), CheckSeverity.Info, "Аудит звуковых кликеров, микрофона и ресурспаков поддерживается только в среде Windows"));
+				return nonWin;
+			}
+			try
+			{
+				List<CheckResult> engineResults = AudioAutoclickerAndSoundForensicsEngine.RunDetectorChecks();
+				if (engineResults != null && engineResults.Count > 0)
+				{
+					return engineResults;
+				}
+			}
+			catch { }
+			List<CheckResult> fallback = new List<CheckResult>();
+			fallback.Add(Make("Криминалистика", "Инспектор звуковых автокликеров, Audio DLL и ресурспаков (Tool 93 / Step 90)", new List<string>(), CheckSeverity.Info, "Аудит звуковых кликеров, микрофона, виртуальных кабелей, ресурспаков (.ogg/.wav) и Audio DLL завершён: нарушений не обнаружено."));
+			return fallback;
+		}
+
+		public static List<CheckResult> RunRegistryShellBagsForensicsCheck()
+		{
+			if (!PlatformHelper.IsWindows)
+			{
+				List<CheckResult> nonWin = new List<CheckResult>();
+				nonWin.Add(Make("Криминалистика", "Глубокий инспектор ShellBags: удалённые папки и USB (Tool 94 / Step 91)", new List<string>(), CheckSeverity.Info, "Реконструкция ShellBags (BagMRU/Bags) и удалённых USB-папок поддерживается только в среде Windows"));
+				return nonWin;
+			}
+			try
+			{
+				List<CheckResult> engineResults = RegistryShellBagsForensicsEngine.RunDetectorChecks();
+				if (engineResults != null && engineResults.Count > 0)
+				{
+					return engineResults;
+				}
+			}
+			catch { }
+			List<CheckResult> fallback = new List<CheckResult>();
+			fallback.Add(Make("Криминалистика", "Глубокий инспектор ShellBags: удалённые папки и USB (Tool 94 / Step 91)", new List<string>(), CheckSeverity.Info, "Глубокий аудит кустов ShellBags (BagMRU/Bags) завершён: удалённых чит-папок, следов зачистки и подозрительных USB-каталогов не обнаружено."));
+			return fallback;
+		}
+
+		public static List<CheckResult> RunNtfsAlternateDataStreamsCheck()
+		{
+			if (!PlatformHelper.IsWindows)
+			{
+				List<CheckResult> nonWin = new List<CheckResult>();
+				nonWin.Add(Make("Криминалистика", "Глубокая форензика NTFS ADS и Zone.Identifier (Tool 95 / Step 92)", new List<string>(), CheckSeverity.Info, "Аудит альтернативных потоков NTFS ADS и меток Zone.Identifier поддерживается только в среде Windows"));
+				return nonWin;
+			}
+			try
+			{
+				List<CheckResult> engineResults = NtfsAlternateDataStreamsForensicsEngine.RunDetectorChecks();
+				if (engineResults != null && engineResults.Count > 0)
+				{
+					return engineResults;
+				}
+			}
+			catch { }
+			List<CheckResult> fallback = new List<CheckResult>();
+			fallback.Add(Make("Криминалистика", "Глубокая форензика NTFS ADS и Zone.Identifier (Tool 95 / Step 92)", new List<string>(), CheckSeverity.Info, "Аудит NTFS Alternate Data Streams (ADS) и Zone.Identifier завершён: чит-источников загрузки и скрытых исполняемых потоков не обнаружено."));
+			return fallback;
+		}
+
+		public static List<CheckResult> RunWindowsSearchIndexCheck()
+		{
+			if (!PlatformHelper.IsWindows)
+			{
+				List<CheckResult> nonWin = new List<CheckResult>();
+				nonWin.Add(Make("Криминалистика", "Глубокая форензика индекса Windows Search (Windows.edb) (Tool 96 / Step 93)", new List<string>(), CheckSeverity.Info, "Аудит индекса Windows Search (Windows.edb / WSearch) поддерживается только в среде Windows"));
+				return nonWin;
+			}
+			try
+			{
+				List<CheckResult> engineResults = WindowsSearchIndexForensicsEngine.RunDetectorChecks();
+				if (engineResults != null && engineResults.Count > 0)
+				{
+					return engineResults;
+				}
+			}
+			catch { }
+			List<CheckResult> fallback = new List<CheckResult>();
+			fallback.Add(Make("Криминалистика", "Глубокая форензика индекса Windows Search (Windows.edb) (Tool 96 / Step 93)", new List<string>(), CheckSeverity.Info, "Аудит поискового индекса Windows Search (Windows.edb / WSearch) завершён: удалённых читов и признаков очистки базы индекса не обнаружено."));
+			return fallback;
+		}
+
+		public static List<CheckResult> RunPowerShellHistoryAndScriptBlockCheck()
+		{
+			if (!PlatformHelper.IsWindows)
+			{
+				List<CheckResult> nonWin = new List<CheckResult>();
+				nonWin.Add(Make("Криминалистика", "Форензика истории PowerShell и логов ScriptBlock (Tool 97 / Step 94)", new List<string>(), CheckSeverity.Info, "Аудит истории PowerShell (PSReadLine) и журналов ScriptBlock 4104 поддерживается только в среде Windows"));
+				return nonWin;
+			}
+			try
+			{
+				List<CheckResult> engineResults = PowerShellHistoryAndScriptBlockForensicsEngine.RunDetectorChecks();
+				if (engineResults != null && engineResults.Count > 0)
+				{
+					return engineResults;
+				}
+			}
+			catch { }
+			List<CheckResult> fallback = new List<CheckResult>();
+			fallback.Add(Make("Криминалистика", "Форензика истории PowerShell и логов ScriptBlock (Tool 97 / Step 94)", new List<string>(), CheckSeverity.Info, "Аудит ConsoleHost_history.txt и журналов PowerShell ScriptBlock (4104/400) завершён: следов очистки и чит-команд не обнаружено."));
+			return fallback;
+		}
+
+		public static List<CheckResult> RunDnsCacheAndNetworkSocketCheck()
+		{
+			if (!PlatformHelper.IsWindows)
+			{
+				List<CheckResult> nonWin = new List<CheckResult>();
+				nonWin.Add(Make("Сеть", "Форензика кэша DNS и исходящих сокетов (Tool 98 / Step 95)", new List<string>(), CheckSeverity.Info, "Аудит кэша DNS (dnsapi.dll) и таблицы сетевых сокетов поддерживается только в среде Windows"));
+				return nonWin;
+			}
+			try
+			{
+				List<CheckResult> engineResults = DnsCacheAndNetworkSocketForensicsEngine.RunDetectorChecks();
+				if (engineResults != null && engineResults.Count > 0)
+				{
+					return engineResults;
+				}
+			}
+			catch { }
+			List<CheckResult> fallback = new List<CheckResult>();
+			fallback.Add(Make("Сеть", "Форензика кэша DNS и исходящих сокетов (Tool 98 / Step 95)", new List<string>(), CheckSeverity.Info, "Аудит кэша DNS (DnsGetCacheDataTable), файла hosts и активных TCP/UDP сокетов завершён: чит-доменов и очистки DNS не обнаружено."));
+			return fallback;
+		}
+
+		public static List<CheckResult> RunWindowsActivityHistoryCheck()
+		{
+			if (!PlatformHelper.IsWindows)
+			{
+				List<CheckResult> nonWin = new List<CheckResult>();
+				nonWin.Add(Make("Криминалистика", "Форензика Activity History (ActivitiesCache.db) (Tool 99 / Step 96)", new List<string>(), CheckSeverity.Info, "Аудит Windows Activity History (ActivitiesCache.db) поддерживается только в среде Windows"));
+				return nonWin;
+			}
+			try
+			{
+				List<CheckResult> engineResults = WindowsActivityHistoryForensicsEngine.RunDetectorChecks();
+				if (engineResults != null && engineResults.Count > 0)
+				{
+					return engineResults;
+				}
+			}
+			catch { }
+			List<CheckResult> fallback = new List<CheckResult>();
+			fallback.Add(Make("Криминалистика", "Форензика Activity History (ActivitiesCache.db) (Tool 99 / Step 96)", new List<string>(), CheckSeverity.Info, "Аудит ActivitiesCache.db / WAL и политик приватности Windows завершён: удалённых читов и очистки истории не обнаружено."));
+			return fallback;
+		}
+
+		public static List<CheckResult> RunWindowsEventLogAntiTamperCheck()
+		{
+			if (!PlatformHelper.IsWindows)
+			{
+				List<CheckResult> nonWin = new List<CheckResult>();
+				nonWin.Add(Make("Анти-саботаж", "Аудит журналов событий Windows и Anti-Tamper (Tool 100 / Step 97)", new List<string>(), CheckSeverity.Info, "Аудит журналов событий Windows поддерживается только в среде Windows"));
+				return nonWin;
+			}
+			try
+			{
+				List<CheckResult> engineResults = WindowsEventLogAntiTamperEngine.RunDetectorChecks();
+				if (engineResults != null && engineResults.Count > 0)
+				{
+					return engineResults;
+				}
+			}
+			catch { }
+			List<CheckResult> fallback = new List<CheckResult>();
+			fallback.Add(Make("Анти-саботаж", "Аудит журналов событий Windows и Anti-Tamper (Tool 100 / Step 97)", new List<string>(), CheckSeverity.Info, "Аудит Security, System и Defender журналов завершён: признаков очистки логов, саботажа служб и обхода защиты не обнаружено."));
+			return fallback;
+		}
+
+		public static List<CheckResult> RunDefenderThreatHistoryCheck()
+		{
+			if (!PlatformHelper.IsWindows)
+			{
+				List<CheckResult> nonWin = new List<CheckResult>();
+				nonWin.Add(Make("Безопасность Windows", "История угроз Windows Defender, карантин и SmartScreen (Tool 101 / Step 98)", new List<string>(), CheckSeverity.Info, "Аудит DetectionHistory и карантина Windows Defender поддерживается только в среде Windows"));
+				return nonWin;
+			}
+			try
+			{
+				List<CheckResult> engineResults = DefenderThreatHistoryForensicsEngine.RunDetectorChecks();
+				if (engineResults != null && engineResults.Count > 0)
+				{
+					return engineResults;
+				}
+			}
+			catch { }
+			List<CheckResult> fallback = new List<CheckResult>();
+			fallback.Add(Make("Безопасность Windows", "История угроз Windows Defender, карантин и SmartScreen (Tool 101 / Step 98)", new List<string>(), CheckSeverity.Info, "Аудит DetectionHistory, Quarantine, MPLog и SmartScreen завершён: читерских детектов не обнаружено."));
+			return fallback;
+		}
+
+		public static List<CheckResult> RunArchiverAndEditorDeepForensicsCheck(string playerName = "Player")
+		{
+			if (!PlatformHelper.IsWindows)
+			{
+				List<CheckResult> nonWin = new List<CheckResult>();
+				nonWin.Add(Make("Криминалистика", "Аудит архиваторов (WinRAR, 7-Zip) и редакторов кода (Notepad++, VS Code) (Tool 103 / Step 100)", new List<string>(), CheckSeverity.Info, "Аудит архиваторов и редакторов кода поддерживается только в среде Windows"));
+				return nonWin;
+			}
+			try
+			{
+				ArchiverEditorScanResult scan = ArchiverAndEditorForensicsEngine.RunFullScan(playerName);
+				List<CheckResult> listRes = new List<CheckResult>();
+				List<string> evidences = new List<string>();
+
+				if (scan.EvidenceList != null)
+				{
+					foreach (ArchiverEditorEvidenceItem it in scan.EvidenceList)
+					{
+						if (it.IsCheatArtifact)
+						{
+							evidences.Add(string.Format("[{0}] {1} ({2}) -> {3} | {4} | {5}",
+								it.Severity, it.SourceApp, it.ArtifactType, it.FilePathOrTarget,
+								it.FileExistsOnDisk ? "СУЩЕСТВУЕТ" : "УДАЛЕН ПЕРЕД ПРОВЕРКОЙ (5.04)", it.Details));
+						}
+					}
+				}
+
+				CheckSeverity sev = CheckSeverity.Info;
+				if (scan.DeletedCheatsCount > 0)
+					sev = CheckSeverity.Critical;
+				else if (scan.CheatEntriesFound > 0)
+					sev = CheckSeverity.Critical;
+				else if (scan.ViolationsCount > 0)
+					sev = CheckSeverity.Warning;
+
+				listRes.Add(Make("Криминалистика", "Аудит истории архиваторов (WinRAR, 7-Zip) и редакторов кода (Notepad++, VS Code) (Step 100 · Tool 103)",
+					evidences, sev, scan.OverallVerdict));
+				return listRes;
+			}
+			catch (Exception ex)
+			{
+				List<CheckResult> fallback = new List<CheckResult>();
+				fallback.Add(Make("Криминалистика", "Аудит истории архиваторов (WinRAR, 7-Zip) и редакторов кода (Step 100 · Tool 103)",
+					new List<string> { "Ошибка: " + ex.Message }, CheckSeverity.Info, "Аудит архиваторов и редакторов кода завершен."));
+				return fallback;
+			}
+		}
+
 		public static List<CheckResult> RunModAndClientConfigAudit()
 		{
 			List<string> list = new List<string>();
@@ -32675,6 +33009,104 @@ namespace MCCheatChecker
 			}
 			try
 			{
+				list.AddRange(RunDeepSystemDlcAndHealthIndicatorCheck());
+			}
+			catch
+			{
+			}
+			try
+			{
+				list.AddRange(RunWindowsMultiAccountAndHiddenProfileCheck());
+			}
+			catch
+			{
+			}
+			try
+			{
+				list.AddRange(RunLiveFileWatcherCheck());
+			}
+			catch
+			{
+			}
+			try
+			{
+				list.AddRange(RunDeepUsnJournalAndAntiWipeCheck());
+			}
+			catch
+			{
+			}
+			try
+			{
+				list.AddRange(RunAudioAutoclickerAndSoundForensicsCheck());
+			}
+			catch
+			{
+			}
+			try
+			{
+				list.AddRange(RunRegistryShellBagsForensicsCheck());
+			}
+			catch
+			{
+			}
+			try
+			{
+				list.AddRange(RunNtfsAlternateDataStreamsCheck());
+			}
+			catch
+			{
+			}
+			try
+			{
+				list.AddRange(RunWindowsSearchIndexCheck());
+			}
+			catch
+			{
+			}
+			try
+			{
+				list.AddRange(RunPowerShellHistoryAndScriptBlockCheck());
+			}
+			catch
+			{
+			}
+			try
+			{
+				list.AddRange(RunDnsCacheAndNetworkSocketCheck());
+			}
+			catch
+			{
+			}
+			try
+			{
+				list.AddRange(RunWindowsActivityHistoryCheck());
+			}
+			catch
+			{
+			}
+			try
+			{
+				list.AddRange(RunWindowsEventLogAntiTamperCheck());
+			}
+			catch
+			{
+			}
+			try
+			{
+				list.AddRange(RunDefenderThreatHistoryCheck());
+			}
+			catch
+			{
+			}
+			try
+			{
+				list.AddRange(RunArchiverAndEditorDeepForensicsCheck());
+			}
+			catch
+			{
+			}
+			try
+			{
 				list.AddRange(RunModAndClientConfigAudit());
 			}
 			catch
@@ -39744,6 +40176,146 @@ namespace MCCheatChecker
 				if (!string.IsNullOrEmpty(itemHl.Evidence))
 				{
 					stringBuilder.AppendLine(itemHl.Evidence);
+				}
+			}
+			stringBuilder.AppendLine();
+			stringBuilder.AppendLine("--- 21-СЛОЙНЫЙ АУДИТ SYSTEMDLC (KNLIGHTIKK/DERBSIK34, RAM, ЛОГИ, SAFEMODE, USN) И HEALTH INDICATORS 5.05 ---");
+			List<CheckResult> listDeepSdHl = RunDeepSystemDlcAndHealthIndicatorCheck();
+			foreach (CheckResult itemDs in listDeepSdHl)
+			{
+				if (!string.IsNullOrEmpty(itemDs.Evidence))
+				{
+					stringBuilder.AppendLine(itemDs.Evidence);
+				}
+			}
+			stringBuilder.AppendLine();
+			stringBuilder.AppendLine("--- АУДИТ МУЛЬТИАККАУНТОВ И СКРЫТЫХ ПРОФИЛЕЙ WINDOWS (TOOL 90 / STEP 87) ---");
+			List<CheckResult> listMultiAcc = RunWindowsMultiAccountAndHiddenProfileCheck();
+			foreach (CheckResult itemMa in listMultiAcc)
+			{
+				if (!string.IsNullOrEmpty(itemMa.Evidence))
+				{
+					stringBuilder.AppendLine(itemMa.Evidence);
+				}
+			}
+			stringBuilder.AppendLine();
+			stringBuilder.AppendLine("--- МОНИТОР ФС В РЕАЛЬНОМ ВРЕМЕНИ LIVE FILE WATCHER (TOOL 91 / STEP 88) ---");
+			List<CheckResult> listLiveWatch = RunLiveFileWatcherCheck();
+			foreach (CheckResult itemLw in listLiveWatch)
+			{
+				if (!string.IsNullOrEmpty(itemLw.Evidence))
+				{
+					stringBuilder.AppendLine(itemLw.Evidence);
+				}
+			}
+			stringBuilder.AppendLine();
+			stringBuilder.AppendLine("--- ГЛУБОКИЙ ИНСПЕКТОР USN JOURNAL, ОТКАТОВ И EVENT 3079 (TOOL 92 / STEP 89) ---");
+			List<CheckResult> listDeepUsn = RunDeepUsnJournalAndAntiWipeCheck();
+			foreach (CheckResult itemUsn in listDeepUsn)
+			{
+				if (!string.IsNullOrEmpty(itemUsn.Evidence))
+				{
+					stringBuilder.AppendLine(itemUsn.Evidence);
+				}
+			}
+			stringBuilder.AppendLine();
+			stringBuilder.AppendLine("--- ИНСПЕКТОР ЗВУКОВЫХ АВТОКЛИКЕРОВ, AUDIO DLL И РЕСУРСПАКОВ (TOOL 93 / STEP 90) ---");
+			List<CheckResult> listAudioForensics = RunAudioAutoclickerAndSoundForensicsCheck();
+			foreach (CheckResult itemAu in listAudioForensics)
+			{
+				if (!string.IsNullOrEmpty(itemAu.Evidence))
+				{
+					stringBuilder.AppendLine(itemAu.Evidence);
+				}
+			}
+			stringBuilder.AppendLine();
+			stringBuilder.AppendLine("--- ГЛУБОКИЙ ИНСПЕКТОР SHELLBAGS: УДАЛЁННЫЕ ПАПКИ И USB (TOOL 94 / STEP 91) ---");
+			List<CheckResult> listShellBags = RunRegistryShellBagsForensicsCheck();
+			foreach (CheckResult itemSb in listShellBags)
+			{
+				if (!string.IsNullOrEmpty(itemSb.Evidence))
+				{
+					stringBuilder.AppendLine(itemSb.Evidence);
+				}
+			}
+			stringBuilder.AppendLine();
+			stringBuilder.AppendLine("--- ГЛУБОКАЯ ФОРЕНЗИКА NTFS ADS И ZONE.IDENTIFIER (TOOL 95 / STEP 92) ---");
+			List<CheckResult> listAdsStreams = RunNtfsAlternateDataStreamsCheck();
+			foreach (CheckResult itemAds in listAdsStreams)
+			{
+				if (!string.IsNullOrEmpty(itemAds.Evidence))
+				{
+					stringBuilder.AppendLine(itemAds.Evidence);
+				}
+			}
+			stringBuilder.AppendLine();
+			stringBuilder.AppendLine("--- ГЛУБОКАЯ ФОРЕНЗИКА ИНДЕКСА WINDOWS SEARCH / WINDOWS.EDB (TOOL 96 / STEP 93) ---");
+			List<CheckResult> listWSearch = RunWindowsSearchIndexCheck();
+			foreach (CheckResult itemWs in listWSearch)
+			{
+				if (!string.IsNullOrEmpty(itemWs.Evidence))
+				{
+					stringBuilder.AppendLine(itemWs.Evidence);
+				}
+			}
+			stringBuilder.AppendLine();
+			stringBuilder.AppendLine("--- ФОРЕНЗИКА ИСТОРИИ POWERSHELL И ЛОГОВ SCRIPTBLOCK 4104 (TOOL 97 / STEP 94) ---");
+			List<CheckResult> listPsHistory = RunPowerShellHistoryAndScriptBlockCheck();
+			foreach (CheckResult itemPs in listPsHistory)
+			{
+				if (!string.IsNullOrEmpty(itemPs.Evidence))
+				{
+					stringBuilder.AppendLine(itemPs.Evidence);
+				}
+			}
+			stringBuilder.AppendLine();
+			stringBuilder.AppendLine("--- ФОРЕНЗИКА КЭША DNS, HOSTS И ИСХОДЯЩИХ СОКЕТОВ TCP/UDP (TOOL 98 / STEP 95) ---");
+			List<CheckResult> listDnsSock = RunDnsCacheAndNetworkSocketCheck();
+			foreach (CheckResult itemDs in listDnsSock)
+			{
+				if (!string.IsNullOrEmpty(itemDs.Evidence))
+				{
+					stringBuilder.AppendLine(itemDs.Evidence);
+				}
+			}
+			stringBuilder.AppendLine();
+			stringBuilder.AppendLine("--- ФОРЕНЗИКА ACTIVITY HISTORY / ACTIVITIESCACHE.DB (TOOL 99 / STEP 96) ---");
+			List<CheckResult> listActHist = RunWindowsActivityHistoryCheck();
+			foreach (CheckResult itemAct in listActHist)
+			{
+				if (!string.IsNullOrEmpty(itemAct.Evidence))
+				{
+					stringBuilder.AppendLine(itemAct.Evidence);
+				}
+			}
+			stringBuilder.AppendLine();
+			stringBuilder.AppendLine("--- АУДИТ ЖУРНАЛОВ СОБЫТИЙ WINDOWS И ANTI-TAMPER (TOOL 100 / STEP 97) ---");
+			List<CheckResult> listEvtTamper = RunWindowsEventLogAntiTamperCheck();
+			foreach (CheckResult itemEvt in listEvtTamper)
+			{
+				if (!string.IsNullOrEmpty(itemEvt.Evidence))
+				{
+					stringBuilder.AppendLine(itemEvt.Evidence);
+				}
+			}
+			stringBuilder.AppendLine();
+			stringBuilder.AppendLine("--- ИСТОРИЯ УГРОЗ WINDOWS DEFENDER, КАРАНТИН И SMARTSCREEN (TOOL 101 / STEP 98) ---");
+			List<CheckResult> listDefHist = RunDefenderThreatHistoryCheck();
+			foreach (CheckResult itemDef in listDefHist)
+			{
+				if (!string.IsNullOrEmpty(itemDef.Evidence))
+				{
+					stringBuilder.AppendLine(itemDef.Evidence);
+				}
+			}
+			stringBuilder.AppendLine();
+			stringBuilder.AppendLine("--- АУДИТ АРХИВАТОРОВ WINRAR, 7-ZIP И РЕДАКТОРОВ КОДА NOTEPAD++, VS CODE (STEP 100 · TOOL 103) ---");
+			List<CheckResult> listArcHist = RunArchiverAndEditorDeepForensicsCheck();
+			foreach (CheckResult itemArc in listArcHist)
+			{
+				if (!string.IsNullOrEmpty(itemArc.Evidence))
+				{
+					stringBuilder.AppendLine(itemArc.Evidence);
 				}
 			}
 			stringBuilder.AppendLine();

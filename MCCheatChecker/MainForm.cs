@@ -66,6 +66,8 @@ namespace MCCheatChecker
 		private DarkButton triageQuickBtn;
 		private DarkButton dossierQuickBtn;
 		private Label lblIntegrity;
+		private Label lblLiveWatcher;
+		private Action<LiveFileEventItem, bool> liveWatcherAlertHandler;
 
 		private DarkMenu exportMenu;
 
@@ -385,6 +387,46 @@ namespace MCCheatChecker
 			catch
 			{
 			}
+			try
+			{
+				LiveFileWatcherEngine.StartWatching();
+				liveWatcherAlertHandler = delegate(LiveFileEventItem item, bool isCriticalAlert)
+				{
+					if (base.IsDisposed || !base.IsHandleCreated) return;
+					try
+					{
+						BeginInvoke((Action)delegate
+						{
+							if (base.IsDisposed) return;
+							if (isCriticalAlert)
+							{
+								if (lblLiveWatcher != null)
+								{
+									lblLiveWatcher.Text = "🚨 УДАЛЕНИЕ ФАЙЛОВ (5.08)!";
+									lblLiveWatcher.ForeColor = Ui.AccentRed;
+								}
+								if (statusText != null)
+								{
+									string pInfo = (item != null && !string.IsNullOrEmpty(item.FullPath)) ? item.FullPath : "массовое удаление файлов";
+									statusText.Text = "🚨 [5.08 LIVE WATCHER] Зафиксировано удаление/зачистка: " + pInfo;
+									statusText.ForeColor = Ui.AccentRed;
+								}
+								ScheduleLayout();
+							}
+							else if (lblLiveWatcher != null && !LiveFileWatcherEngine.HasMassDeletionBurst && LiveFileWatcherEngine.ViolationCount == 0)
+							{
+								lblLiveWatcher.Text = string.Format("👁️ Монитор ФС: Активен ({0})", LiveFileWatcherEngine.TotalEventsCount);
+								lblLiveWatcher.ForeColor = Ui.AccentTeal;
+							}
+						});
+					}
+					catch { }
+				};
+				LiveFileWatcherEngine.OnFileAlert += liveWatcherAlertHandler;
+			}
+			catch
+			{
+			}
 			DoLayout();
 		}
 
@@ -552,6 +594,21 @@ namespace MCCheatChecker
 			controlPanel.Controls.Add(lblIntegrity);
 			tips.SetToolTip(lblIntegrity, "Контроль целостности исполняемого файла, SHA256 и защита от отладчиков/патчей памяти (нажмите для просмотра отчета)");
 
+			lblLiveWatcher = new Label();
+			lblLiveWatcher.Text = "👁️ Монитор ФС: Активен";
+			lblLiveWatcher.ForeColor = Ui.AccentTeal;
+			lblLiveWatcher.Font = Ui.FontBody(8f, true);
+			lblLiveWatcher.AutoSize = true;
+			lblLiveWatcher.Visible = true;
+			lblLiveWatcher.Cursor = Cursors.Hand;
+			lblLiveWatcher.Click += delegate
+			{
+				try { new LiveFileWatcherAndAntiWipeMonitorForm(PlayerOrFallback()).Show(this); }
+				catch (Exception exLw) { MessageBox.Show(exLw.Message, "Live File Watcher", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+			};
+			controlPanel.Controls.Add(lblLiveWatcher);
+			tips.SetToolTip(lblLiveWatcher, "Монитор удалений ФС в реальном времени (нажмите или Ctrl+Alt+F11)");
+
 			verdictLabel = new Label();
 			verdictLabel.Text = "СТАТУС: ОЖИДАНИЕ ПРОВЕРКИ";
 			verdictLabel.ForeColor = Ui.TextSecondary;
@@ -675,6 +732,20 @@ namespace MCCheatChecker
 			exportMenu.Items.Add("🌍  Инспектор взлома сида мира и ChunkBase (Ctrl+Alt+W)...", null, delegate { try { new WorldSeedAndChunkbaseForensicsViewerForm(PlayerOrFallback()).Show(this); } catch (Exception exSd) { MessageBox.Show(exSd.Message, "Взлом сида мира и ChunkBase", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
 			exportMenu.Items.Add("🔬  Инспектор памяти System Informer / Process Hacker 2 (Ctrl+Alt+8)...", null, delegate { try { new SystemInformerAndProcessHackerForensicsViewerForm(PlayerOrFallback()).Show(this); } catch (Exception exSi) { MessageBox.Show(exSi.Message, "System Informer / Process Hacker 2", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
 			exportMenu.Items.Add("🧬  Инспектор Luyten REGEX MODS, HxD Hex DLL, BAM & SystemDLC (Ctrl+Alt+9)...", null, delegate { try { new LuytenHxdAndHighLevelForensicsViewerForm(PlayerOrFallback()).Show(this); } catch (Exception exHl) { MessageBox.Show(exHl.Message, "Luyten / HxD / BAM / SystemDLC", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
+			exportMenu.Items.Add("👥  Инспектор мультиаккаунтов и скрытых профилей Windows (Ctrl+Alt+0)...", null, delegate { try { new WindowsMultiAccountAndHiddenProfileViewerForm(PlayerOrFallback()).Show(this); } catch (Exception exMa) { MessageBox.Show(exMa.Message, "Мультиаккаунты и профили Windows", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
+			exportMenu.Items.Add("👁️  Монитор ФС в реальном времени Live File Watcher (Ctrl+Alt+F11)...", null, delegate { try { new LiveFileWatcherAndAntiWipeMonitorForm(PlayerOrFallback()).Show(this); } catch (Exception exLw) { MessageBox.Show(exLw.Message, "Live File Watcher", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
+			exportMenu.Items.Add("🧬  Глубокий инспектор USN Journal, откатов и Event 3079 (Ctrl+Alt+F12)...", null, delegate { try { new UsnJournalDeepForensicsViewerForm(PlayerOrFallback()).Show(this); } catch (Exception exUsn) { MessageBox.Show(exUsn.Message, "Deep USN Journal Hunter", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
+			exportMenu.Items.Add("🎧  Инспектор звуковых автокликеров, Audio DLL и ресурспаков (Ctrl+Shift+F1)...", null, delegate { try { new AudioAutoclickerAndSoundForensicsViewerForm(PlayerOrFallback()).Show(this); } catch (Exception exAu) { MessageBox.Show(exAu.Message, "Audio & Resourcepack Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
+			exportMenu.Items.Add("🗂️  Глубокий инспектор ShellBags: удалённые папки и USB (Ctrl+Shift+F2)...", null, delegate { try { new ShellBagsDeepForensicsViewerForm(PlayerOrFallback()).Show(this); } catch (Exception exSb) { MessageBox.Show(exSb.Message, "ShellBags Deep Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
+			exportMenu.Items.Add("📎  Глубокий инспектор NTFS ADS и Zone.Identifier (Ctrl+Shift+F3)...", null, delegate { try { new NtfsAlternateDataStreamsDeepViewerForm(PlayerOrFallback()).Show(this); } catch (Exception exAdsDeep) { MessageBox.Show(exAdsDeep.Message, "NTFS ADS Deep Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
+			exportMenu.Items.Add("🔎  Глубокий инспектор Windows Search (Windows.edb) (Ctrl+Shift+F4)...", null, delegate { try { new WindowsSearchIndexDeepViewerForm(PlayerOrFallback()).Show(this); } catch (Exception exWs) { MessageBox.Show(exWs.Message, "Windows Search Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
+			exportMenu.Items.Add("🐚  Форензика истории PowerShell и ScriptBlock 4104 (Ctrl+Shift+F5)...", null, delegate { try { new PowerShellHistoryAndScriptBlockViewerForm(PlayerOrFallback()).Show(this); } catch (Exception exPs) { MessageBox.Show(exPs.Message, "PowerShell History Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
+			exportMenu.Items.Add("🌐  Глубокий инспектор кэша DNS и сокетов (Ctrl+Shift+F6)...", null, delegate { try { new DnsCacheAndNetworkSocketViewerForm(PlayerOrFallback()).Show(this); } catch (Exception exDnsSock) { MessageBox.Show(exDnsSock.Message, "DNS & Socket Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
+			exportMenu.Items.Add("🕒  Глубокий инспектор Activity History (ActivitiesCache.db) (Ctrl+Shift+F7)...", null, delegate { try { new WindowsActivityHistoryViewerForm(PlayerOrFallback()).Show(this); } catch (Exception exAct) { MessageBox.Show(exAct.Message, "Activity History Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
+			exportMenu.Items.Add("🛡️  Аудит журналов событий Windows и Anti-Tamper (Ctrl+Shift+F8)...", null, delegate { try { new WindowsEventLogAntiTamperViewerForm(PlayerOrFallback()).Show(this); } catch (Exception exEvt) { MessageBox.Show(exEvt.Message, "Event Log Anti-Tamper Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
+			exportMenu.Items.Add("🦠  История угроз Windows Defender, карантин и SmartScreen (Ctrl+Shift+F9)...", null, delegate { try { new DefenderThreatHistoryViewerForm(PlayerOrFallback()).Show(this); } catch (Exception exDef) { MessageBox.Show(exDef.Message, "Defender Threat History Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
+			exportMenu.Items.Add("🧬  Глубокий инспектор SystemDLC и анти-вайп (21 слой) (Ctrl+Shift+F10)...", null, delegate { try { new SystemDlcDeepForensicsViewerForm(PlayerOrFallback()).Show(this); } catch (Exception exDlc) { MessageBox.Show(exDlc.Message, "SystemDLC Deep Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
+			exportMenu.Items.Add("📦  Аудит архиваторов WinRAR, 7-Zip и редакторов кода (Step 100) (Ctrl+Shift+F11)...", null, delegate { try { new ArchiverAndEditorForensicsViewerForm(PlayerOrFallback()).Show(this); } catch (Exception exArc) { MessageBox.Show(exArc.Message, "Archiver & Editor Forensics", MessageBoxButtons.OK, MessageBoxIcon.Error); } });
 			exportMenu.Items.Add(new ToolStripSeparator());
 			exportMenu.Items.Add("🔄  Обновить сигнатуры читов (онлайн/офлайн)...", null, delegate
 			{
@@ -29069,6 +29140,11 @@ darkMenu.Items.Add("🔬  Глубокий анализ этого файла в
 				lblIntegrity.Location = new Point(num5, num6 + 8);
 				num5 += lblIntegrity.Width + 14;
 			}
+			if (lblLiveWatcher != null && lblLiveWatcher.Visible)
+			{
+				lblLiveWatcher.Location = new Point(num5, num6 + 8);
+				num5 += lblLiveWatcher.Width + 14;
+			}
 			verdictLabel.Location = new Point(num5, num6 + 7);
 			verdictLabel.Width = Math.Max(120, num - 16 - num5);
 			if (bedrockPanel != null && bedrockPanel.Visible)
@@ -30795,7 +30871,7 @@ darkMenu.Items.Add("🔬  Глубокий анализ этого файла в
 		private void MainForm_KeyDown(object sender, KeyEventArgs e)
 		{
 			bool flag = base.ActiveControl is TextBox;
-			if (e.KeyCode == Keys.F5)
+			if (!e.Control && !e.Alt && !e.Shift && e.KeyCode == Keys.F5)
 			{
 				if (startButton.Enabled)
 				{
@@ -31180,6 +31256,90 @@ darkMenu.Items.Add("🔬  Глубокий анализ этого файла в
 			else if (e.Control && e.Alt && (e.KeyCode == Keys.D9 || e.KeyCode == Keys.NumPad9 || e.KeyCode == Keys.F9))
 			{
 				try { new LuytenHxdAndHighLevelForensicsViewerForm(PlayerOrFallback()).Show(this); } catch { }
+				e.Handled = true;
+				e.SuppressKeyPress = true;
+			}
+			else if (e.Control && e.Alt && (e.KeyCode == Keys.D0 || e.KeyCode == Keys.NumPad0 || e.KeyCode == Keys.F10))
+			{
+				try { new WindowsMultiAccountAndHiddenProfileViewerForm(PlayerOrFallback()).Show(this); } catch { }
+				e.Handled = true;
+				e.SuppressKeyPress = true;
+			}
+			else if (e.Control && e.Alt && e.KeyCode == Keys.F11)
+			{
+				try { new LiveFileWatcherAndAntiWipeMonitorForm(PlayerOrFallback()).Show(this); } catch { }
+				e.Handled = true;
+				e.SuppressKeyPress = true;
+			}
+			else if (e.Control && e.Alt && e.KeyCode == Keys.F12)
+			{
+				try { new UsnJournalDeepForensicsViewerForm(PlayerOrFallback()).Show(this); } catch { }
+				e.Handled = true;
+				e.SuppressKeyPress = true;
+			}
+			else if (e.Control && e.Shift && e.KeyCode == Keys.F1)
+			{
+				try { new AudioAutoclickerAndSoundForensicsViewerForm(PlayerOrFallback()).Show(this); } catch { }
+				e.Handled = true;
+				e.SuppressKeyPress = true;
+			}
+			else if (e.Control && e.Shift && e.KeyCode == Keys.F2)
+			{
+				try { new ShellBagsDeepForensicsViewerForm(PlayerOrFallback()).Show(this); } catch { }
+				e.Handled = true;
+				e.SuppressKeyPress = true;
+			}
+			else if (e.Control && e.Shift && e.KeyCode == Keys.F3)
+			{
+				try { new NtfsAlternateDataStreamsDeepViewerForm(PlayerOrFallback()).Show(this); } catch { }
+				e.Handled = true;
+				e.SuppressKeyPress = true;
+			}
+			else if (e.Control && e.Shift && e.KeyCode == Keys.F4)
+			{
+				try { new WindowsSearchIndexDeepViewerForm(PlayerOrFallback()).Show(this); } catch { }
+				e.Handled = true;
+				e.SuppressKeyPress = true;
+			}
+			else if (e.Control && e.Shift && e.KeyCode == Keys.F5)
+			{
+				try { new PowerShellHistoryAndScriptBlockViewerForm(PlayerOrFallback()).Show(this); } catch { }
+				e.Handled = true;
+				e.SuppressKeyPress = true;
+			}
+			else if (e.Control && e.Shift && e.KeyCode == Keys.F6)
+			{
+				try { new DnsCacheAndNetworkSocketViewerForm(PlayerOrFallback()).Show(this); } catch { }
+				e.Handled = true;
+				e.SuppressKeyPress = true;
+			}
+			else if (e.Control && e.Shift && e.KeyCode == Keys.F7)
+			{
+				try { new WindowsActivityHistoryViewerForm(PlayerOrFallback()).Show(this); } catch { }
+				e.Handled = true;
+				e.SuppressKeyPress = true;
+			}
+			else if (e.Control && e.Shift && e.KeyCode == Keys.F8)
+			{
+				try { new WindowsEventLogAntiTamperViewerForm(PlayerOrFallback()).Show(this); } catch { }
+				e.Handled = true;
+				e.SuppressKeyPress = true;
+			}
+			else if (e.Control && e.Shift && e.KeyCode == Keys.F9)
+			{
+				try { new DefenderThreatHistoryViewerForm(PlayerOrFallback()).Show(this); } catch { }
+				e.Handled = true;
+				e.SuppressKeyPress = true;
+			}
+			else if (e.Control && e.Shift && e.KeyCode == Keys.F10)
+			{
+				try { new SystemDlcDeepForensicsViewerForm(PlayerOrFallback()).Show(this); } catch { }
+				e.Handled = true;
+				e.SuppressKeyPress = true;
+			}
+			else if (e.Control && e.Shift && e.KeyCode == Keys.F11)
+			{
+				try { new ArchiverAndEditorForensicsViewerForm(PlayerOrFallback()).Show(this); } catch { }
 				e.Handled = true;
 				e.SuppressKeyPress = true;
 			}
@@ -31755,6 +31915,18 @@ darkMenu.Items.Add("🔬  Глубокий анализ этого файла в
 
 		protected override void OnFormClosed(FormClosedEventArgs e)
 		{
+			try
+			{
+				if (liveWatcherAlertHandler != null)
+				{
+					LiveFileWatcherEngine.OnFileAlert -= liveWatcherAlertHandler;
+					liveWatcherAlertHandler = null;
+				}
+				LiveFileWatcherEngine.StopWatching();
+			}
+			catch
+			{
+			}
 			try
 			{
 				SaveSettings();

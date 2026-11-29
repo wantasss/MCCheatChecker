@@ -216,8 +216,24 @@ namespace MCCheatChecker
 			new CheatMemorySignature { Pattern = "fun.systemdlc", ClientOrType = "SystemDLC Client", Rule = "5.01", RequireWordStart = true, RequireWordEnd = true },
 			new CheatMemorySignature { Pattern = "ru.systemdlc", ClientOrType = "SystemDLC Client", Rule = "5.01", RequireWordStart = true, RequireWordEnd = true },
 			new CheatMemorySignature { Pattern = "system.dlc", ClientOrType = "SystemDLC Client", Rule = "5.01", RequireWordStart = true, RequireWordEnd = true },
+			new CheatMemorySignature { Pattern = "me.systemdlc", ClientOrType = "SystemDLC Client", Rule = "5.01", RequireWordStart = true, RequireWordEnd = true },
+			new CheatMemorySignature { Pattern = "com.systemdlc", ClientOrType = "SystemDLC Client", Rule = "5.01", RequireWordStart = true, RequireWordEnd = true },
+			new CheatMemorySignature { Pattern = "systemdlc.com", ClientOrType = "SystemDLC Client", Rule = "5.01", RequireWordStart = true, RequireWordEnd = true },
+			new CheatMemorySignature { Pattern = "systemdlc.fun", ClientOrType = "SystemDLC Client", Rule = "5.01", RequireWordStart = true, RequireWordEnd = true },
+			new CheatMemorySignature { Pattern = "systemdlc.ru", ClientOrType = "SystemDLC Client", Rule = "5.01", RequireWordStart = true, RequireWordEnd = true },
+			new CheatMemorySignature { Pattern = "systemdlc.su", ClientOrType = "SystemDLC Client", Rule = "5.01", RequireWordStart = true, RequireWordEnd = true },
+			new CheatMemorySignature { Pattern = "systemclient", ClientOrType = "SystemDLC / SystemClient", Rule = "5.01", RequireWordStart = true, RequireWordEnd = true },
+			new CheatMemorySignature { Pattern = "delroot", ClientOrType = "SystemDLC Self-Destruct (delroot)", Rule = "5.08", RequireWordStart = true, RequireWordEnd = true },
+			new CheatMemorySignature { Pattern = "safemod", ClientOrType = "SystemDLC SafeMod", Rule = "5.08", RequireWordStart = true, RequireWordEnd = true, RequireCleanAsciiShort = true },
 			new CheatMemorySignature { Pattern = "systemdlc", ClientOrType = "SystemDLC Client", Rule = "5.01", RequireWordStart = true, RequireWordEnd = true },
-			new CheatMemorySignature { Pattern = "sysdlc", ClientOrType = "SystemDLC Client", Rule = "5.01", RequireWordStart = true, RequireWordEnd = true }
+			new CheatMemorySignature { Pattern = "sysdlc", ClientOrType = "SystemDLC Client", Rule = "5.01", RequireWordStart = true, RequireWordEnd = true },
+			new CheatMemorySignature { Pattern = "torohealth", ClientOrType = "Health Indicator (ToroHealth)", Rule = "5.05", RequireWordStart = true, RequireWordEnd = true },
+			new CheatMemorySignature { Pattern = "vazkii.neat", ClientOrType = "Health Indicator (Neat)", Rule = "5.05", RequireWordStart = true, RequireWordEnd = true },
+			new CheatMemorySignature { Pattern = "vazkii/neat", ClientOrType = "Health Indicator (Neat)", Rule = "5.05", RequireWordStart = true, RequireWordEnd = true },
+			new CheatMemorySignature { Pattern = "damageindicators", ClientOrType = "Health Indicator (DamageIndicators)", Rule = "5.05", RequireWordStart = true, RequireWordEnd = true },
+			new CheatMemorySignature { Pattern = "healthindicator", ClientOrType = "Health Indicator Mod", Rule = "5.05", RequireWordStart = true, RequireWordEnd = true },
+			new CheatMemorySignature { Pattern = "totemcounter", ClientOrType = "Totem / Health HUD (5.05)", Rule = "5.05", RequireWordStart = true, RequireWordEnd = true },
+			new CheatMemorySignature { Pattern = "popcounter", ClientOrType = "Totem / Health HUD (5.05)", Rule = "5.05", RequireWordStart = true, RequireWordEnd = true }
 		};
 
 		private static readonly Regex DpsPathRegex = new Regex(@"^([a-zA-Z]:\\.+)\\?$", RegexOptions.Compiled);
@@ -861,6 +877,14 @@ namespace MCCheatChecker
 
 								// Проверка для allatori: игнорируем известные античит-описания/ресурсы проверки
 								if (sig.Pattern == "allatori" && (lower.Contains("obfuscator detector") || lower.Contains("jarobfuscation")))
+								{
+									continue;
+								}
+
+								// Проверка для safemod: никогда не путаем с Windows SafeMode / bcdedit
+								if (sig.Pattern == "safemod" &&
+									(lower.Contains("safemode") || lower.Contains("safeboot") || lower.Contains("bcdedit") ||
+									 lower.Contains("windows\\system32") || lower.Contains("winload")))
 								{
 									continue;
 								}
