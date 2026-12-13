@@ -492,7 +492,18 @@ namespace MCCheatChecker
 				Path.Combine(appData, ".minecraft"),
 				Path.Combine(appData, @"EvoVis\instance\mc"),
 				Path.Combine(appData, ".feather"),
-				Path.Combine(appData, @".tlauncher\legacy\Minecraft\game")
+				Path.Combine(appData, @".tlauncher\legacy\Minecraft\game"),
+				Path.Combine(appData, @".tlauncher\mcl\Minecraft\game"),
+				Path.Combine(appData, ".legacylauncher"),
+				Path.Combine(localAppData, "LegacyLauncher"),
+				Path.Combine(appData, ".klauncher"),
+				Path.Combine(appData, "KLauncher"),
+				Path.Combine(appData, ".rulauncher"),
+				Path.Combine(appData, ".sklauncher"),
+				Path.Combine(appData, ".labymod"),
+				Path.Combine(appData, "LabyMod"),
+				Path.Combine(appData, "xmcl"),
+				Path.Combine(userProfile, ".minecraft")
 			};
 			for (int i = 0; i < directRoots.Length; i++)
 			{
@@ -504,9 +515,14 @@ namespace MCCheatChecker
 				Path.Combine(appData, @"PrismLauncher\instances"),
 				Path.Combine(appData, @"MultiMC\instances"),
 				Path.Combine(appData, @"ModrinthApp\profiles"),
+				Path.Combine(appData, @"AstralRinth\profiles"),
+				Path.Combine(appData, @"ATLauncher\instances"),
+				Path.Combine(appData, @"gdlauncher_next\instances"),
+				Path.Combine(appData, @"xmcl\instances"),
 				Path.Combine(userProfile, @"curseforge\minecraft\Instances"),
 				Path.Combine(userProfile, @".lunarclient\offline"),
 				Path.Combine(appData, @".tlauncher\mcl\Minecraft\game\versions"),
+				Path.Combine(appData, @".minecraft\versions"),
 				Path.Combine(localAppData, @"Packages\Microsoft.4297127D64EC6_8wekyb3d8bbwe\LocalCache\Local")
 			};
 			for (int p = 0; p < globParents.Length; p++)

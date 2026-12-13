@@ -121,7 +121,6 @@
     <Compile Include="ShimcacheViewerForm.cs" />
     <Compile Include="StringShield.cs" />
     <Compile Include="SystemRamInfo.cs" />
-    <Compile Include="TamperGuard.cs" />
     <Compile Include="Ui.cs" />
     <Compile Include="UsnJournalViewerForm.cs" />
     <Compile Include="WindowsEventLogViewerForm.cs" />

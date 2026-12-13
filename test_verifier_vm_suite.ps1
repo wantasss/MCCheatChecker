@@ -1,6 +1,13 @@
 $ErrorActionPreference = "Stop"
 
 $desktopExe = "C:\Users\Wanta\Desktop\MCCheatChecker.exe"
+# Load the managed DLL so dependency resolution works.
+# Prefer bin (complete output); fall back to obj (where dotnet build places the managed
+# assembly before/after publish). Both locations carry the required side-by-side DLLs.
+$desktopDll = Join-Path $PSScriptRoot "bin\Release\net8.0-windows\MCCheatChecker.dll"
+if (-not (Test-Path $desktopDll)) {
+    $desktopDll = Join-Path $PSScriptRoot "obj\Release\net8.0-windows\MCCheatChecker.dll"
+}
 Write-Host "========================================================"
 Write-Host "MCCheatChecker Comprehensive VM, Sandbox & Evasion Suite"
 Write-Host "========================================================"
@@ -12,9 +19,12 @@ if (-not (Test-Path $desktopExe)) {
 $fi = Get-Item $desktopExe
 Write-Host "    File Size: $($fi.Length) bytes, Timestamp: $($fi.LastWriteTime)"
 
-Write-Host "`n[2] Loading Assembly into Memory via Reflection..."
-$bytes = [System.IO.File]::ReadAllBytes($desktopExe)
-$asm = [System.Reflection.Assembly]::Load($bytes)
+# Load the managed-code DLL (the exe is an apphost shim, not a managed assembly)
+if (-not (Test-Path $desktopDll)) {
+    throw "Managed-code DLL not found at $desktopDll"
+}
+Write-Host "`n[2] Loading Assembly via Reflection..."
+$asm = [System.Reflection.Assembly]::LoadFrom($desktopDll)
 Write-Host "    Assembly: $($asm.FullName)"
 
 Write-Host "`n[3] Verifying Core Architectural Types..."

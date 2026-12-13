@@ -164,10 +164,10 @@ namespace MCCheatChecker
 		private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
 
 		[DllImport("kernel32.dll", SetLastError = true)]
-		private static extern IntPtr OpenProcess(uint processAccess, bool bInheritHandle, int processId);
+		internal static extern IntPtr OpenProcess(uint processAccess, bool bInheritHandle, int processId);
 
 		[DllImport("kernel32.dll", SetLastError = true)]
-		private static extern bool CloseHandle(IntPtr hObject);
+		internal static extern bool CloseHandle(IntPtr hObject);
 
 		[DllImport("kernel32.dll", SetLastError = true)]
 		private static extern bool QueryFullProcessImageName(IntPtr hProcess, int flags, StringBuilder text, ref int size);

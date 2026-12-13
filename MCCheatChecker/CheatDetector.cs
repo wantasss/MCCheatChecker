@@ -9932,9 +9932,9 @@ namespace MCCheatChecker
 			}
 
 			info.IsJava = (info.BaseName == "javaw" || info.BaseName == "java" || info.BaseName == "minecraft" || info.BaseName.Contains("bedrock"));
-			info.IsWhitelisted = IsWhitelistedLauncherOrApp(info.BaseName, info.ExePath);
-			info.IsCheat = IsCheatProcessOrPath(info.BaseName, info.ExePath);
-			info.IsCleaner = IsCleanerProcessOrPath(info.BaseName, info.ExePath);
+			info.IsWhitelisted = IsWhitelistedLauncherOrApp(info.BaseName, info.ExePath) || IsSystemProcess(info.BaseName);
+			if (info.IsWhitelisted) { info.IsCheat = false; info.IsCleaner = false; }
+			else { info.IsCheat = IsCheatProcessOrPath(info.BaseName, info.ExePath); info.IsCleaner = IsCleanerProcessOrPath(info.BaseName, info.ExePath); }
 			info.IsTempBinary = IsTempBinaryProcess(info.Name, info.ExePath);
 
 			cache[pid] = info;
@@ -9972,6 +9972,18 @@ namespace MCCheatChecker
 			if (!string.IsNullOrEmpty(exePath) && CheatDatabases.IsWhitelistedPath(exePath)) return true;
 
 			return false;
+		}
+
+		private static bool IsSystemProcess(string baseName)
+		{
+			if (string.IsNullOrEmpty(baseName)) return false;
+			string lower = baseName.ToLowerInvariant();
+			return lower == "svchost" || lower == "system" || lower == "services" ||
+				   lower == "explorer" || lower == "taskhostw" || lower == "dllhost" ||
+				   lower == "searchapp" || lower == "runtimebroker" || lower == "conhost" ||
+				   lower == "powershell" || lower == "cmd" || lower == "notepad" ||
+				   lower == "windowsinternal" || lower == "lsm.exe" || lower == "logonui" ||
+				   lower == "csseuf" || lower == "control.exe" || lower == "mmc";
 		}
 
 		private static bool IsCheatProcessOrPath(string baseName, string exePath)

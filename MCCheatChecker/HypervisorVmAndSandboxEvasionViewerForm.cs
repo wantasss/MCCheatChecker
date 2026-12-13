@@ -69,6 +69,9 @@ namespace MCCheatChecker
 		[DllImport("kernel32.dll", CharSet = CharSet.Auto)]
 		private static extern IntPtr GetModuleHandle(string lpModuleName);
 
+		[DllImport("kernel32.dll", SetLastError = true)]
+		private static extern bool IsProcessorFeaturePresent(int processorFeature);
+
 		private const uint WDA_NONE = 0x00000000;
 		private const uint WDA_MONITOR = 0x00000001;
 		private const uint WDA_EXCLUDEFROMCAPTURE = 0x00000011;
@@ -557,10 +560,12 @@ namespace MCCheatChecker
 				// 4. Службы Guest Additions и интеграции
 				string[] vmServices = new string[]
 				{
-					"VBoxGuest", "VBoxMouse", "VBoxSF", "VBoxService",
+					"VBoxGuest", "VBoxMouse", "VBoxSF", "VBoxService", "VBoxTray",
 					"vmhgfs", "vmmouse", "vmmvmt", "vmrawdsk", "vmusbmouse", "vmvss", "vmx_svga",
-					"virtio", "Balloon", "netkvm", "viostor", "qemu-ga",
-					"prl_fs", "prl_mouse", "prl_tg"
+					"virtio", "Balloon", "netkvm", "viostor", "qemu-ga", "xenbus", "xenstore",
+					"prl_fs", "prl_mouse", "prl_tg", "hv", "vmbus", "vmcp", "vmwin", "vmusb",
+					"xen", "kvm", "qemud", "qemubase", "kvmfr", "hyperv", "hypervisor",
+					"wsl", "wslservice", "wslservice2", "windows_sandbox"
 				};
 
 				foreach (string sName in vmServices)
@@ -588,8 +593,25 @@ namespace MCCheatChecker
 					}
 				}
 
-				// 5. Сетевые MAC-адреса OUI
-				string[] vmOuis = new string[] { "000569", "000C29", "005056", "080027", "00155D", "525400", "001C42" };
+				// 5. Сетевые MAC-адреса OUI (VMware, VirtualBox, Hyper-V, KVM, Xen, QEMU, WSL)
+				string[] vmOuis = new string[] { 
+					"000569", // VMware ESX
+					"000C29", // VMware ESX/Server
+					"005056", // VMware ESX/Server
+					"080027", // VMware ESX/Server (bits)
+					"00155D", // Hyper-V
+					"525400", // QEMU/KVM
+					"001C42", // VMware ESX/Server
+					"0003E6", // Xen
+					"0016B3", // KVM/QEMU
+					"0004F2", // KVM
+					"001F3C", // Hyper-V
+					"0015C5", // VirtualBox
+					"0012F3", // VirtualBox
+					"001A4B", // QEMU
+					"00073E", // VirtualBox
+					"000FB2"  // VirtualBox
+				};
 				NetworkInterface[] nics = NetworkInterface.GetAllNetworkInterfaces();
 				foreach (NetworkInterface nic in nics)
 				{
@@ -638,6 +660,80 @@ namespace MCCheatChecker
 				err.Status = "ОШИБКА";
 				err.ThreatLevel = "INFO";
 				err.Verdict = "Ошибка аудита VM: " + ex.Message;
+				err.TargetRule = "ИНФО";
+				err.Timestamp = DateTime.Now;
+				err.RowColor = Ui.TextMuted;
+				items.Add(err);
+			}
+
+			// CPUID-based hypervisor detection (VMware, Hyper-V, Xen, KVM)
+			DetectHypervisorViaCpuid(items, ref idx);
+		}
+
+		private void DetectHypervisorViaCpuid(List<EvasionVmEvidenceItem> items, ref int idx)
+		{
+			try
+			{
+				// Проверка 1: IsProcessorFeaturePresent(29) - Hyper-V enabled bit
+				bool hyperVisorBit = IsProcessorFeaturePresent(29); // PF_WINDOWS_HV_ENABLED
+
+				// Проверка 2: CPUID instruction через X86Base.CpuId (leaf 1, ECX bit 31 = Hypervisor present bit)
+				bool cpuIdSupported = X86Base.IsSupported;
+				bool hypervisorPresentBit = false;
+
+				if (cpuIdSupported)
+				{
+					var result = X86Base.CpuId(1, 0);
+					hypervisorPresentBit = (result.Item3 & (1 << 31)) != 0;
+				}
+
+				if (hypervisorPresentBit || hyperVisorBit)
+				{
+					EvasionVmEvidenceItem it = new EvasionVmEvidenceItem();
+					it.Index = idx++;
+					it.Category = "Виртуальная машина (VM)";
+					it.SourceArtifact = "CPUID instruction";
+					it.DetectedFeature = "Hypervisor present bit (CPUID leaf 1 ECX bit 31)";
+					it.Status = "ГИПЕРВИЗОР АКТИВЕН";
+					it.ThreatLevel = "CRITICAL";
+					it.Verdict = "🚨 ГИПЕРВИЗОР АКТИВЕН НА АППАРАТНОМ УРОВНЕ (5.08)";
+					it.TargetRule = "5.08";
+					it.IsViolation = true;
+					it.IsWhitelisted = false;
+					it.Timestamp = DateTime.Now;
+					it.RowColor = Ui.AccentRed;
+					it.DetailDescription = "Аппаратная проверка через CPUID instruction:\nОбнаружен активный гипервизор на уровне процессора.\nЭмулирует Hyper-V/VirtualBox/VMware/KVM на системном уровне.";
+					items.Add(it);
+				}
+				else
+				{
+					EvasionVmEvidenceItem it = new EvasionVmEvidenceItem();
+					it.Index = idx++;
+					it.Category = "Виртуальная машина (VM)";
+					it.SourceArtifact = "CPUID instruction";
+					it.DetectedFeature = "Hypervisor present bit (CPUID leaf 1 ECX bit 31)";
+					it.Status = "ФИЗИЧЕСКИЙ ПК";
+					it.ThreatLevel = "SAFE";
+					it.Verdict = "ℹ️ Нет гипервизора на аппаратном уровне";
+					it.TargetRule = "РАЗРЕШЕНО";
+					it.IsViolation = false;
+					it.IsWhitelisted = true;
+					it.Timestamp = DateTime.Now;
+					it.RowColor = Ui.TextSecondary;
+					it.DetailDescription = "CPUID instruction подтверждает: система работает на физическом железе без активного гипервизора.";
+					items.Add(it);
+				}
+			}
+			catch (Exception ex)
+			{
+				EvasionVmEvidenceItem err = new EvasionVmEvidenceItem();
+				err.Index = idx++;
+				err.Category = "Виртуальная машина (VM)";
+				err.SourceArtifact = "CPUID Engine";
+				err.DetectedFeature = ex.Message;
+				err.Status = "ОШИБКА";
+				err.ThreatLevel = "INFO";
+				err.Verdict = "Ошибка CPUID-детекции: " + ex.Message;
 				err.TargetRule = "ИНФО";
 				err.Timestamp = DateTime.Now;
 				err.RowColor = Ui.TextMuted;
@@ -693,6 +789,27 @@ namespace MCCheatChecker
 					items.Add(it);
 				}
 
+				// Проверка файла SbieDrv.sys (Sandboxie driver file)
+				string sbieDrvPath = Path.Combine(Environment.SystemDirectory, @"drivers\SbieDrv.sys");
+				if (File.Exists(sbieDrvPath))
+				{
+					EvasionVmEvidenceItem it = new EvasionVmEvidenceItem();
+					it.Index = idx++;
+					it.Category = "Песочница (Sandbox)";
+					it.SourceArtifact = sbieDrvPath;
+					it.DetectedFeature = "Файл драйвера Sandboxie обнаружен на диске";
+					it.Status = "СЛЕДЫ SANDBOXIE";
+					it.ThreatLevel = "WARNING";
+					it.Verdict = "⚠️ Файл SbieDrv.sys найден в %SystemRoot%\\drivers (5.08)";
+					it.TargetRule = "5.08";
+					it.IsViolation = false;
+					it.IsWhitelisted = false;
+					it.Timestamp = DateTime.Now;
+					it.RowColor = Ui.AccentOrange;
+					it.DetailDescription = "Файл драйвера SbieDrv.sys найден в системной директории. Sandboxie установлен на системе.";
+					items.Add(it);
+				}
+
 				// Проверка службы Sandboxie
 				using (RegistryKey sKey = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\SbieDrv"))
 				{
@@ -712,6 +829,56 @@ namespace MCCheatChecker
 						it.Timestamp = DateTime.Now;
 						it.RowColor = Ui.AccentOrange;
 						it.DetailDescription = "В операционной системе установлен драйвер изоляции Sandboxie. Проверьте, не запускалась ли игра в изолированной песочнице.";
+						items.Add(it);
+					}
+				}
+
+				// Проверка WSL (Windows Subsystem for Linux)
+				using (RegistryKey lxssKey = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Lxss", false))
+				{
+					if (lxssKey != null)
+					{
+						string[] subKeys = lxssKey.GetSubKeyNames();
+						if (subKeys.Length > 0)
+						{
+							EvasionVmEvidenceItem it = new EvasionVmEvidenceItem();
+							it.Index = idx++;
+							it.Category = "Песочница (Sandbox)";
+							it.SourceArtifact = "HKCU\\...\\Lxss";
+							it.DetectedFeature = string.Format("WSL дистрибутивы: {0}", string.Join(", ", subKeys));
+							it.Status = "WSL ОБНАРУЖЕН";
+							it.ThreatLevel = "WARNING";
+							it.Verdict = "⚠️ Обнаружена подсистема Linux WSL (5.08)";
+							it.TargetRule = "5.08";
+							it.IsViolation = false;
+							it.IsWhitelisted = false;
+							it.Timestamp = DateTime.Now;
+							it.RowColor = Ui.AccentOrange;
+							it.DetailDescription = "В системе обнаружены дистрибутивы WSL. Возможна косметика через Linux-читы.";
+							items.Add(it);
+						}
+					}
+				}
+
+				// Проверка службы WSL
+				using (RegistryKey wslSvcKey = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\WSLSvc"))
+				{
+					if (wslSvcKey != null)
+					{
+						EvasionVmEvidenceItem it = new EvasionVmEvidenceItem();
+						it.Index = idx++;
+						it.Category = "Песочница (Sandbox)";
+						it.SourceArtifact = @"Services\WSLSvc";
+						it.DetectedFeature = "Служба WSL активна";
+						it.Status = "СЛУЖБА WSL";
+						it.ThreatLevel = "WARNING";
+						it.Verdict = "⚠️ Служба WSL установлена (5.08)";
+						it.TargetRule = "5.08";
+						it.IsViolation = false;
+						it.IsWhitelisted = false;
+						it.Timestamp = DateTime.Now;
+						it.RowColor = Ui.AccentOrange;
+						it.DetailDescription = "В системе обнаружена служба WSL. Проверьте, не запущены ли читы через WSL.";
 						items.Add(it);
 					}
 				}

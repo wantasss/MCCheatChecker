@@ -100,6 +100,15 @@ namespace MCCheatChecker
 		}
 	}
 
+	public class UsnDeletedFileRecord
+	{
+		public string DriveLetter { get; set; }
+		public string FileName { get; set; }
+		public uint Reason { get; set; }
+		public DateTime TimestampUtc { get; set; }
+		public long Usn { get; set; }
+	}
+
 	public static class DeepUsnJournalAndAntiWipeEngine
 	{
 		#region Win32 Native USN Structures & Constants
@@ -550,6 +559,138 @@ namespace MCCheatChecker
 			}
 			catch { }
 			return DateTime.MinValue;
+		}
+
+		/// <summary>
+		/// Reads recent file deletion and rename records directly from the NTFS USN Journal across fixed NTFS drives.
+		/// Uses ReasonMask = FILE_DELETE | RENAME_OLD_NAME | RENAME_NEW_NAME so high-churn Windows writes don't crowd out deleted files.
+		/// </summary>
+		internal static List<UsnDeletedFileRecord> QueryRecentDeletedOrRenamedFiles(int maxMbPerDrive, out int accessDeniedDrives)
+		{
+			List<UsnDeletedFileRecord> results = new List<UsnDeletedFileRecord>();
+			accessDeniedDrives = 0;
+			const uint reasonDeleteOrRename = 0x00000200u | 0x00001000u | 0x00002000u;
+
+			try
+			{
+				DriveInfo[] allDrives = DriveInfo.GetDrives();
+				for (int i = 0; i < allDrives.Length; i++)
+				{
+					DriveInfo d = allDrives[i];
+					try
+					{
+						if (!d.IsReady || d.DriveType != DriveType.Fixed) continue;
+						if (!string.Equals(d.DriveFormat, "NTFS", StringComparison.OrdinalIgnoreCase)) continue;
+
+						string driveLetter = d.Name.TrimEnd('\\');
+						string volumePath = @"\\.\" + driveLetter;
+						IntPtr hVol = CreateFile(volumePath, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, 0u, IntPtr.Zero);
+						if (hVol == new IntPtr(-1))
+						{
+							if (Marshal.GetLastWin32Error() == ERROR_ACCESS_DENIED) accessDeniedDrives++;
+							continue;
+						}
+
+						try
+						{
+							USN_JOURNAL_DATA_V0 jData;
+							uint bytesRet;
+							if (!DeviceIoControlQueryV0(hVol, FSCTL_QUERY_USN_JOURNAL, IntPtr.Zero, 0u, out jData, (uint)Marshal.SizeOf(typeof(USN_JOURNAL_DATA_V0)), out bytesRet, IntPtr.Zero))
+							{
+								continue;
+							}
+
+							READ_USN_JOURNAL_DATA_V0 rq = new READ_USN_JOURNAL_DATA_V0
+							{
+								StartUsn = jData.FirstUsn,
+								ReasonMask = reasonDeleteOrRename,
+								ReturnOnlyOnClose = 0u,
+								Timeout = 0UL,
+								BytesToWaitFor = 0UL,
+								UsnJournalID = jData.UsnJournalID
+							};
+
+							byte[] outBuf = new byte[512 * 1024];
+							List<UsnDeletedFileRecord> driveList = new List<UsnDeletedFileRecord>();
+							int iterations = 0;
+							while (iterations < 400)
+							{
+								iterations++;
+								if (!DeviceIoControlReadUsn(hVol, FSCTL_READ_USN_JOURNAL, ref rq, (uint)Marshal.SizeOf(typeof(READ_USN_JOURNAL_DATA_V0)), outBuf, (uint)outBuf.Length, out bytesRet, IntPtr.Zero))
+								{
+									break;
+								}
+								if (bytesRet <= 8) break;
+
+								long nextUsn = BitConverter.ToInt64(outBuf, 0);
+								int offset = 8;
+								while (offset + 60 <= (int)bytesRet)
+								{
+									int recordLen = BitConverter.ToInt32(outBuf, offset);
+									if (recordLen <= 0 || offset + recordLen > (int)bytesRet) break;
+
+									ushort major = BitConverter.ToUInt16(outBuf, offset + 4);
+									if (major == 2 || major == 3)
+									{
+										int tsOff = (major == 3) ? (offset + 48) : (offset + 32);
+										int rsnOff = (major == 3) ? (offset + 56) : (offset + 40);
+										int fnLenOff = (major == 3) ? (offset + 72) : (offset + 56);
+										int fnOffOff = (major == 3) ? (offset + 74) : (offset + 58);
+
+										if (offset + fnOffOff + 2 <= (int)bytesRet)
+										{
+											long fileTime = BitConverter.ToInt64(outBuf, tsOff);
+											uint reason = BitConverter.ToUInt32(outBuf, rsnOff);
+											ushort fnLen = BitConverter.ToUInt16(outBuf, fnLenOff);
+											ushort fnRel = BitConverter.ToUInt16(outBuf, fnOffOff);
+
+											if (fnLen > 0 && offset + fnRel + fnLen <= (int)bytesRet)
+											{
+												string fn = Encoding.Unicode.GetString(outBuf, offset + fnRel, fnLen);
+												if (!string.IsNullOrEmpty(fn) && !fn.StartsWith("$"))
+												{
+													DateTime dtUtc = DateTime.MinValue;
+													try
+													{
+														if (fileTime > 125911584000000000L && fileTime < 157469184000000000L)
+															dtUtc = DateTime.FromFileTimeUtc(fileTime);
+													}
+													catch { }
+
+													driveList.Add(new UsnDeletedFileRecord
+													{
+														DriveLetter = driveLetter,
+														FileName = fn,
+														Reason = reason,
+														TimestampUtc = dtUtc,
+														Usn = nextUsn
+													});
+												}
+											}
+										}
+									}
+									offset += recordLen;
+								}
+
+								if (driveList.Count > 12000)
+								{
+									driveList.RemoveRange(0, driveList.Count - 6000);
+								}
+								if (nextUsn <= rq.StartUsn || nextUsn >= jData.NextUsn) break;
+								rq.StartUsn = nextUsn;
+							}
+							results.AddRange(driveList);
+						}
+						finally
+						{
+							CloseHandle(hVol);
+						}
+					}
+					catch { }
+				}
+			}
+			catch { }
+			return results;
 		}
 
 		private static void AnalyzeDriveUsnData(

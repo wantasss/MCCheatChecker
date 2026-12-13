@@ -129,6 +129,8 @@ namespace MCCheatChecker
 
 		private Panel kpiPanel;
 
+		private SnowOverlay snowOverlay;
+
 		private DarkListView categoryListView;
 
 		private DarkListView resultsListView;
@@ -366,12 +368,21 @@ namespace MCCheatChecker
 			this.BuildStatusPanel();
 			this.BuildBody();
 			this.BuildKpiPanel();
+			snowOverlay = new SnowOverlay();
+			snowOverlay.ParticleCount = 90;
+			snowOverlay.SnowSpeed = 1.2f;
+			snowOverlay.DriftAmplitude = 25f;
+			snowOverlay.MaxOpacity = 0.35f;
+			snowOverlay.SnowColor = Color.FromArgb(255, 210, 230, 255);
+			snowOverlay.Bounds = new Rectangle(Point.Empty, base.ClientSize);
 			base.Controls.Add(this.splitContainer);
 			base.Controls.Add(this.kpiPanel);
 			// base.Controls.Add(this.bedrockPanel);
 			base.Controls.Add(this.controlPanel);
 			base.Controls.Add(this.topPanel);
 			base.Controls.Add(this.statusPanel);
+			base.Controls.Add(snowOverlay);
+			snowOverlay.SendToBack();
 			this.WireDetectorEvents();
 			this.CheckAnyDeskPresence();
 			this.DoLayout();
@@ -29077,6 +29088,10 @@ darkMenu.Items.Add("🔬  Глубокий анализ этого файла в
 			if (splitContainer == null || base.Width <= 0)
 			{
 				return;
+			}
+			if (snowOverlay != null && snowOverlay.Width != base.ClientSize.Width || snowOverlay != null && snowOverlay.Height != base.ClientSize.Height)
+			{
+				snowOverlay.Bounds = new Rectangle(Point.Empty, base.ClientSize);
 			}
 			int num = controlPanel.ClientSize.Width;
 			int width2 = bedrockPanel.ClientSize.Width;
